@@ -1,0 +1,85 @@
+import { QueryClient } from "@tanstack/react-query";
+import { createRouter } from "@tanstack/react-router";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { AdminForm, MemberDetailsFields } from "@/components/club/member-actions";
+import { SquadForm } from "@/components/club/match-forms";
+import { PaymentForm } from "@/components/club/payment-form";
+import { SessionForm } from "@/components/club/session-forms";
+import { previewFixtures, previewMembers } from "@/lib/club-preview";
+import { ADMIN_LIMIT_ERROR } from "@/lib/club-rules";
+import { routeTree } from "@/routeTree.gen";
+
+vi.mock("@/components/club/member-link", () => ({
+  MemberLink: ({ memberId }: { memberId: string }) => <span>{memberId}</span>,
+}));
+
+describe("Club pages", () => {
+  it.each([
+    ["/members", "/members/"],
+    ["/members/arjun", "/members/$memberId"],
+    ["/profile", "/profile"],
+    ["/sessions", "/sessions"],
+    ["/matches", "/matches"],
+    ["/finance", "/finance"],
+    ["/equipment", "/equipment"],
+    ["/settings", "/settings"],
+  ])("serves %s", (path, routeId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);
+  });
+});
+
+describe("Club forms", () => {
+  it("shows what a partial payment clears", () => {
+    render(<PaymentForm initialMemberId="arjun" initialType="Monthly Fee" />);
+    fireEvent.change(screen.getByLabelText("Amount (SAR)"), { target: { value: "7" } });
+    expect(screen.getByText("October 2026 membership: cleared")).toBeInTheDocument();
+    expect(screen.getByText("November 2026 membership: SAR 3 left")).toBeInTheDocument();
+    expect(screen.getByText("SAR 8 left to pay")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount (SAR)"), { target: { value: "16" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("exceeds the outstanding balance");
+  });
+
+  it("asks for the member details the club stores, without a position", () => {
+    render(<MemberDetailsFields />);
+    for (const label of [
+      "Full name",
+      "Phone",
+      "Date of birth",
+      "Profession",
+      "Native place",
+      "Local address",
+    ])
+      expect(screen.getByLabelText(label)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/position/i)).toBeNull();
+  });
+
+  it("stops a squad at its cap", () => {
+    const fixture = previewFixtures.find((f) => f.cap < f.players.length)!;
+    render(<SquadForm fixture={fixture} />);
+    const boxes = screen.getAllByRole("checkbox");
+    boxes.slice(0, fixture.cap).forEach((box) => fireEvent.click(box));
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(boxes[fixture.cap]!);
+    expect(screen.getByRole("alert")).toHaveTextContent("Squad limit reached");
+  });
+
+  it("blocks a fourth admin and never offers rejected members", () => {
+    const members = previewMembers.map((m) => (m.id === "arjun" ? { ...m, isAdmin: true } : m));
+    render(<AdminForm members={members} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(ADMIN_LIMIT_ERROR);
+    expect(screen.queryByRole("option", { name: "Rohan Das" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Arjun Nair as admin" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("asks before replacing a session on the same date", () => {
+    render(<SessionForm defaults={{ start: "05:15", end: "06:45", ground: "Home" }} />);
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-12-26" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("already exists");
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
