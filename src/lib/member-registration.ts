@@ -1,8 +1,6 @@
 import { z } from "zod";
 import type { MemberStatus } from "./club-rules";
 
-export const POSITIONS = ["Goalkeeper", "Defender", "Midfielder", "Forward"] as const;
-
 const email = z.string().trim().pipe(z.email("Enter a valid email address."));
 const newPassword = z
   .string()
@@ -25,7 +23,6 @@ export const registerSchema = z.object({
     .string()
     .trim()
     .regex(/^\+?[0-9][0-9 ()-]{6,19}$/, "Enter a valid phone number."),
-  position: z.enum(POSITIONS, "Choose your position."),
   email,
   password: newPassword,
 });

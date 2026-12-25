@@ -9,7 +9,6 @@ import {
 const valid = {
   full_name: "  Sam Khan ",
   phone: "+966 50 000 0000",
-  position: "Forward",
   email: " sam@example.com ",
   password: "morning-football",
 };
@@ -24,7 +23,6 @@ describe("Member registration", () => {
   it.each([
     ["full_name", " "],
     ["phone", "call me"],
-    ["position", "Referee"],
     ["email", "sam@"],
     ["password", "short"],
   ])("rejects an invalid %s", (field, value) => {

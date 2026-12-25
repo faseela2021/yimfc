@@ -69,7 +69,6 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
           <dl className="panel mt-7 space-y-4 p-5 text-xs">
             <Detail label="Name">{member.full_name}</Detail>
             <Detail label="Phone">{member.phone || "Not given"}</Detail>
-            <Detail label="Position">{member.position}</Detail>
             <Detail label="Membership">
               <StatusBadge status={member.status} />
             </Detail>

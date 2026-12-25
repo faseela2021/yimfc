@@ -24,7 +24,7 @@ export function useMyMembership(userId: string | undefined) {
       const [member, admin] = await Promise.all([
         supabase
           .from("members")
-          .select("id,full_name,phone,position,status,registration_paid,joined_at")
+          .select("id,full_name,phone,status,registration_paid,joined_at")
           .eq("user_id", userId!)
           .maybeSingle(),
         supabase

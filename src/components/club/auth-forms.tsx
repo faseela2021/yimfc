@@ -18,16 +18,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  POSITIONS,
   authErrorMessage,
   forgotSchema,
   registerSchema,
@@ -169,30 +161,6 @@ export function RegisterForm({ onEmailSent }: { onEmailSent: (email: string) => 
         <>
           <TextField control={control} name="full_name" label="Full name" autoComplete="name" />
           <TextField control={control} name="phone" label="Phone" type="tel" autoComplete="tel" />
-          <FormField
-            control={control}
-            name="position"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Position</FormLabel>
-                <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="h-11 bg-card">
-                      <SelectValue placeholder="Choose your position" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {POSITIONS.map((position) => (
-                      <SelectItem key={position} value={position}>
-                        {position}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
           <TextField
             control={control}
             name="email"
