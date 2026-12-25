@@ -1,0 +1,248 @@
+import type { ReactNode } from "react";
+import { Activity, CalendarCheck, Package, Wallet } from "lucide-react";
+import { DataTable, PanelHeader } from "./fields";
+import { EditMember, EditNotes, MemberReviewActions } from "./member-actions";
+import { RecordPayment } from "./payment-form";
+import { StatCard, StatusBadge } from "./workspace";
+import {
+  memberBalance,
+  memberCharges,
+  monthLabel,
+  previewContributions,
+  previewNotes,
+  previewPayments,
+  previewSessions,
+  shortDate,
+  dayName,
+  type PreviewMember,
+} from "@/lib/club-preview";
+import { canPlay, monthlyCarryover, sar, timeLabel } from "@/lib/club-rules";
+
+/**
+ * One member's full record. Admins also get the review actions, payment recording and notes;
+ * members see the same record of their own, without them.
+ */
+export function MemberProfile({
+  member,
+  viewer,
+}: {
+  member: PreviewMember;
+  viewer: "admin" | "member";
+}) {
+  const isAdmin = viewer === "admin";
+  const charges = memberCharges(member.id).sort((a, b) => b.date.localeCompare(a.date));
+  const payments = previewPayments.filter((payment) => payment.memberId === member.id);
+  const contributions = previewContributions.filter((item) => item.memberId === member.id);
+  const playable = canPlay({ status: member.status, registration_paid: member.registrationPaid });
+  const sessions = playable
+    ? previewSessions.filter((session) => session.status === "completed")
+    : [];
+  const carryover = monthlyCarryover(charges);
+  return (
+    <div className="space-y-6">
+      <div className="panel flex flex-wrap items-center gap-5 p-6">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-lg font-extrabold text-primary">
+          {member.initials}
+        </span>
+        <div className="min-w-[200px] flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-bold">{member.name}</h2>
+            <StatusBadge status={member.status} />
+            {member.isAdmin && (
+              <span className="rounded-full bg-club-dark px-2.5 py-1 text-[10px] font-semibold text-primary-foreground">
+                Admin
+              </span>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">Joined {member.joined}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Registration payment {member.registrationPaid ? "confirmed" : "not confirmed"} ·{" "}
+            {playable ? "Can play" : "Cannot play yet"}
+          </p>
+        </div>
+        {isAdmin && (
+          <div className="flex flex-wrap gap-2">
+            <MemberReviewActions member={member} />
+            {member.status !== "rejected" && (
+              <RecordPayment memberId={member.id} size="sm" variant="outline" />
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="panel">
+        <PanelHeader title="Personal details" action={isAdmin && <EditMember member={member} />} />
+        <dl className="grid gap-5 p-5 text-xs sm:grid-cols-2 xl:grid-cols-5">
+          {[
+            ["Phone", member.phone],
+            ["Date of birth", shortDate(member.dateOfBirth)],
+            ["Profession", member.profession],
+            ["Native place", member.nativePlace],
+            ["Local address", member.localAddress],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-[11px] text-muted-foreground">{label}</dt>
+              <dd className="mt-1 font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          label="Outstanding balance"
+          value={sar(memberBalance(member.id))}
+          detail="All unpaid fees combined"
+          icon={Wallet}
+        />
+        <StatCard
+          label="Attendance rate"
+          value={`${member.attendance}%`}
+          detail="Morning sessions this season"
+          icon={Activity}
+        />
+        <StatCard
+          label="Availability rate"
+          value={`${member.availability}%`}
+          detail="Matches marked available"
+          icon={CalendarCheck}
+        />
+        <StatCard
+          label="Club contributions"
+          value={sar(contributions.reduce((sum, item) => sum + item.value, 0))}
+          detail={`${contributions.length} recorded`}
+          icon={Package}
+        />
+      </div>
+
+      {carryover.length > 0 && (
+        <div className="panel p-5">
+          <h2 className="text-sm font-bold">Unpaid monthly fees carried over</h2>
+          <ol className="mt-4 flex flex-wrap gap-3">
+            {carryover.map((month) => (
+              <li key={month.date} className="rounded-lg bg-warning-soft px-4 py-3 text-warning">
+                <span className="block text-[11px]">{monthLabel(month.date)}</span>
+                <strong className="text-sm">{sar(month.balance)}</strong>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <Panel title="Fees">
+          <DataTable
+            empty={charges.length === 0 && "No fees charged."}
+            columns={[
+              { label: "Fee" },
+              { label: "Amount" },
+              { label: "Left" },
+              { label: "Status" },
+            ]}
+          >
+            {charges.map((charge) => (
+              <tr key={charge.id}>
+                <td>
+                  <span className="font-medium">{charge.description}</span>
+                  <span className="mt-1 block text-[11px] text-muted-foreground">
+                    {charge.type} · {shortDate(charge.date)}
+                  </span>
+                </td>
+                <td className="whitespace-nowrap">{sar(charge.amount)}</td>
+                <td className="whitespace-nowrap font-semibold">{sar(charge.outstanding)}</td>
+                <td>
+                  <StatusBadge status={charge.status} />
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        </Panel>
+        <Panel title="Payment history">
+          <DataTable
+            empty={payments.length === 0 && "No payments recorded."}
+            columns={[{ label: "Payment" }, { label: "Amount" }, { label: "Status" }]}
+          >
+            {payments.map((payment) => (
+              <tr key={payment.id}>
+                <td>
+                  <span className="font-medium">{payment.type}</span>
+                  <span className="mt-1 block text-[11px] text-muted-foreground">
+                    {shortDate(payment.date)} · {payment.method}
+                  </span>
+                </td>
+                <td className="whitespace-nowrap font-semibold">{sar(payment.amount)}</td>
+                <td>
+                  <StatusBadge status={payment.status} />
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        </Panel>
+        <Panel title="Recent attendance">
+          <DataTable
+            empty={sessions.length === 0 && "No sessions recorded for this member."}
+            columns={[{ label: "Session" }, { label: "Time" }, { label: "Attended" }]}
+          >
+            {sessions.map((session) => (
+              <tr key={session.id}>
+                <td>
+                  <span className="font-medium">{dayName(session.date)}</span>
+                  <span className="mt-1 block text-[11px] text-muted-foreground">
+                    {shortDate(session.date)}
+                  </span>
+                </td>
+                <td>
+                  {timeLabel(session.start)} – {timeLabel(session.end)}
+                </td>
+                <td className="font-semibold">
+                  {session.attended.includes(member.id) ? "Yes" : "No"}
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        </Panel>
+        <Panel title="Club contributions">
+          <DataTable
+            empty={contributions.length === 0 && "No contributions recorded."}
+            columns={[{ label: "Item" }, { label: "Quantity" }, { label: "Value" }]}
+          >
+            {contributions.map((item) => (
+              <tr key={item.id}>
+                <td>
+                  <span className="font-medium">{item.item}</span>
+                  <span className="mt-1 block text-[11px] text-muted-foreground">
+                    {shortDate(item.date)}
+                  </span>
+                </td>
+                <td>{item.quantity}</td>
+                <td className="font-semibold">{sar(item.value)}</td>
+              </tr>
+            ))}
+          </DataTable>
+        </Panel>
+      </div>
+
+      {isAdmin && (
+        <div className="panel">
+          <PanelHeader
+            title="Admin notes"
+            detail="Visible to admins only"
+            action={<EditNotes member={member} />}
+          />
+          <p className="p-5 text-xs leading-6 text-muted-foreground">
+            {previewNotes[member.id] ?? "No notes yet."}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="panel overflow-hidden">
+      <PanelHeader title={title} />
+      {children}
+    </div>
+  );
+}

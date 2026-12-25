@@ -4,7 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Activity, ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, Home, LayoutDashboard, Menu, Package, Settings, Shield, Trophy, UserRound, Users, Wallet, X } from 'lucide-react';
 import { Brand } from './brand';
 import { clubSettingsQuery } from '@/lib/club-settings.functions';
-import { Button } from '@/components/ui/button';
+import { Button, type ButtonProps } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 const navigation = [
@@ -29,4 +29,53 @@ export function Workspace({ children, title, subtitle, action }: { children: Rea
 export function StatusBadge({ status }: { status: string }) { return <span className={cn('inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize', ['approved','paid','completed','confirmed'].includes(status) ? 'bg-secondary text-primary' : ['pending','upcoming','scheduled'].includes(status) ? 'bg-warning-soft text-warning' : 'bg-danger-soft text-destructive')}>{status}</span>; }
 export function StatCard({ label, value, detail, icon: Icon }: { label: string; value: string | number; detail: string; icon: typeof Users }) { return <div className="panel p-5"><div className="flex items-center justify-between gap-3"><span className="text-[11px] font-medium text-muted-foreground">{label}</span><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary"><Icon className="h-4 w-4 text-primary" /></div></div><p className="mt-3 font-display text-[28px] font-extrabold tracking-tight">{value}</p><p className="mt-2 text-[10px] text-muted-foreground">{detail}</p></div>; }
 export function SectionTitle({ children, link }: { children: ReactNode; link?: typeof navigation[number]['to'] }) { return <div className="mb-5 flex items-center justify-between"><h2 className="text-sm font-bold">{children}</h2>{link && <Link to={link} className="flex items-center gap-1 text-[10px] font-semibold text-primary">View all <ChevronRight className="h-3 w-3" /></Link>}</div>; }
-export function PreviewAction({ label, title, children }: { label: string; title: string; children?: ReactNode }) { const [open,setOpen] = useState(false); return <><Button onClick={() => setOpen(true)} className="rounded-lg text-xs">{label}</Button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto rounded-2xl"><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>This is a read-only preview. Changes will be available after member sign-in is configured.</DialogDescription></DialogHeader>{children}<Button disabled className="mt-2">Save changes — unavailable in preview</Button></DialogContent></Dialog></>; }
+export function PreviewAction({
+  label,
+  title,
+  description,
+  saveLabel = "Save changes",
+  variant = "default",
+  size = "default",
+  ariaLabel,
+  children,
+}: {
+  label: ReactNode;
+  title: string;
+  description?: string;
+  saveLabel?: string;
+  variant?: ButtonProps["variant"];
+  size?: ButtonProps["size"];
+  /** Names the button for screen readers when the same label repeats in a list. */
+  ariaLabel?: string;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        onClick={() => setOpen(true)}
+        variant={variant}
+        size={size}
+        aria-label={ariaLabel}
+        className="rounded-lg text-xs shadow-none"
+      >
+        {label}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>
+              {description && <span className="mb-1 block">{description}</span>}
+              This is a read-only preview, so nothing you enter here is saved.
+            </DialogDescription>
+          </DialogHeader>
+          {children}
+          <Button disabled className="mt-2 h-auto min-h-9 whitespace-normal">
+            {saveLabel} (unavailable in preview)
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
