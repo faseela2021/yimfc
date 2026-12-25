@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { ClubAction } from "@/components/club/club-action";
+import { ClubGate } from "@/components/club/club-gate";
 import {
   DataTable,
   memberOptions,
@@ -9,29 +11,28 @@ import {
 } from "@/components/club/fields";
 import { MemberLink } from "@/components/club/member-link";
 import { RecordPayment } from "@/components/club/payment-form";
-import { PreviewAction, StatusBadge, Workspace } from "@/components/club/workspace";
+import { StatusBadge, Workspace } from "@/components/club/workspace";
 import { Button } from "@/components/ui/button";
-import {
-  memberCharges,
-  monthLabel,
-  previewCharges,
-  previewMember,
-  previewMembers,
-  previewPayments,
-  shortDate,
-} from "@/lib/club-preview";
+import { useClub } from "@/hooks/use-club";
+import { markPaymentPaid } from "@/lib/club-actions";
+import { findMember, memberCharges, monthLabel, shortDate } from "@/lib/club-data";
 import { FEE_TYPES, feeSummary, meta, MONTHLY_FEE, monthlyCarryover, sar } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/finance")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
   head: () => meta("Finance", "Fees charged, payments collected and balances still owed."),
-  component: FinancePage,
+  component: () => (
+    <ClubGate title="Finance" adminOnly>
+      <FinancePage />
+    </ClubGate>
+  ),
 });
 
 const NO_FILTERS = { from: "", to: "", type: "", memberId: "", status: "" };
 
 function FinancePage() {
+  const club = useClub();
   const [filters, setFilters] = useState(NO_FILTERS);
   const set = (change: Partial<typeof NO_FILTERS>) => setFilters({ ...filters, ...change });
   const matches = (row: { date: string; type: string; memberId: string; status: string }) =>
@@ -41,10 +42,10 @@ function FinancePage() {
     (!filters.memberId || row.memberId === filters.memberId) &&
     (!filters.status || row.status === filters.status);
 
-  const charges = previewCharges
+  const charges = club.charges
     .filter(matches)
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
-  const payments = previewPayments.filter(matches);
+  const payments = club.payments.filter(matches);
   const summary = feeSummary(charges);
   const total = summary.reduce(
     (sum, row) => ({
@@ -54,8 +55,8 @@ function FinancePage() {
     }),
     { charged: 0, collected: 0, outstanding: 0 },
   );
-  const carryovers = previewMembers
-    .map((member) => ({ member, months: monthlyCarryover(memberCharges(member.id)) }))
+  const carryovers = club.members
+    .map((member) => ({ member, months: monthlyCarryover(memberCharges(club, member.id)) }))
     .filter(({ months }) => months.length > 0)
     .sort((a, b) => b.months.length - a.months.length);
   const filtered = Object.values(filters).some(Boolean);
@@ -88,7 +89,7 @@ function FinancePage() {
           />
           <SelectField
             label="Member"
-            options={[{ value: "", label: "All members" }, ...memberOptions()]}
+            options={[{ value: "", label: "All members" }, ...memberOptions(club.members)]}
             value={filters.memberId}
             onValueChange={(memberId) => set({ memberId })}
           />
@@ -118,7 +119,7 @@ function FinancePage() {
       <div className="panel mb-6 overflow-hidden">
         <PanelHeader
           title="Summary by fee type"
-          detail={filtered ? "Only the fees that match your filters" : "All fees this season"}
+          detail={filtered ? "Only the fees that match your filters" : "All fees so far"}
         />
         <DataTable
           columns={[
@@ -149,7 +150,9 @@ function FinancePage() {
         <div className="panel overflow-hidden">
           <PanelHeader title="Fees" detail={`${charges.length} shown`} />
           <DataTable
-            empty={charges.length === 0 && "No fees match these filters."}
+            empty={
+              charges.length === 0 && (filtered ? "No fees match these filters." : "No fees yet.")
+            }
             columns={[
               { label: "Member" },
               { label: "Fee" },
@@ -187,6 +190,9 @@ function FinancePage() {
               title="Monthly fees carried over"
               detail={`${sar(MONTHLY_FEE)} is added on the 1st of each month until it is paid. Not filtered.`}
             />
+            {carryovers.length === 0 && (
+              <p className="px-5 py-6 text-xs text-muted-foreground">No unpaid monthly fees.</p>
+            )}
             <ul className="divide-y">
               {carryovers.map(({ member, months }) => (
                 <li
@@ -215,7 +221,10 @@ function FinancePage() {
           <div className="panel overflow-hidden">
             <PanelHeader title="Payments" detail={`${payments.length} shown`} />
             <DataTable
-              empty={payments.length === 0 && "No payments match these filters."}
+              empty={
+                payments.length === 0 &&
+                (filtered ? "No payments match these filters." : "No payments yet.")
+              }
               columns={[{ label: "Member" }, { label: "Payment" }, { label: "Status" }]}
             >
               {payments.map((payment) => (
@@ -233,11 +242,13 @@ function FinancePage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={payment.status} />
                       {payment.status !== "paid" && (
-                        <PreviewAction
+                        <ClubAction
                           label="Mark paid"
                           title="Mark this payment as paid?"
-                          description={`${sar(payment.amount)} from ${previewMember(payment.memberId)?.name} clears their oldest unpaid ${payment.type}.`}
+                          description={`${sar(payment.amount)} from ${findMember(club, payment.memberId)?.name ?? "Member"} clears their oldest unpaid ${payment.type}.`}
                           saveLabel="Mark paid"
+                          savedMessage="Payment marked as paid."
+                          onSave={() => markPaymentPaid(payment.id)}
                           size="sm"
                           variant="outline"
                         />

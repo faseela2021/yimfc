@@ -1,56 +1,59 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { ClubAction, FormOutcome } from "@/components/club/club-action";
+import { ClubGate } from "@/components/club/club-gate";
 import {
   DataTable,
-  FormOutcome,
   memberOptions,
   PanelHeader,
   SelectField,
   TextField,
 } from "@/components/club/fields";
 import { MemberLink } from "@/components/club/member-link";
-import { PreviewAction, Workspace } from "@/components/club/workspace";
-import {
-  PREVIEW_TODAY,
-  previewContributions,
-  previewMember,
-  previewMembers,
-  shortDate,
-  type PreviewContribution,
-} from "@/lib/club-preview";
+import { Workspace } from "@/components/club/workspace";
+import { useClub } from "@/hooks/use-club";
+import { deleteContribution, saveContribution } from "@/lib/club-actions";
+import { findMember, shortDate, type ClubContribution } from "@/lib/club-data";
 import { CONTRIBUTION_ITEMS, contributionError, meta, sar } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/equipment")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
   head: () => meta("Club contributions", "Footballs, bibs, cones, first-aid and jerseys given."),
-  component: ContributionsPage,
+  component: () => (
+    <ClubGate title="Club contributions" adminOnly>
+      <ContributionsPage />
+    </ClubGate>
+  ),
 });
 
 function ContributionsPage() {
+  const { contributions, members } = useClub();
   const [item, setItem] = useState("");
   const [memberId, setMemberId] = useState("");
-  const shown = previewContributions.filter(
+  const shown = contributions.filter(
     (row) => (!item || row.item === item) && (!memberId || row.memberId === memberId),
   );
-  const totalValue = previewContributions.reduce((sum, row) => sum + row.value, 0);
+  const totalValue = contributions.reduce((sum, row) => sum + row.value, 0);
   return (
     <Workspace
       title="Club contributions"
       subtitle={`Kit that members have given to the club, worth ${sar(totalValue)} so far.`}
       action={
-        <PreviewAction
+        <ClubAction
           label="Add contribution"
           title="Add a contribution"
           saveLabel="Add contribution"
+          savedMessage="Contribution added."
+          onSave={(form) => saveContribution(form)}
         >
           <ContributionForm />
-        </PreviewAction>
+        </ClubAction>
       }
     >
       <dl className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
         {CONTRIBUTION_ITEMS.map((name) => {
-          const rows = previewContributions.filter((row) => row.item === name);
+          const rows = contributions.filter((row) => row.item === name);
           return (
             <div key={name} className="panel p-5">
               <dt className="text-xs font-medium text-muted-foreground">{name}</dt>
@@ -77,7 +80,7 @@ function ContributionsPage() {
               />
               <SelectField
                 label="Member"
-                options={[{ value: "", label: "All members" }, ...memberOptions()]}
+                options={[{ value: "", label: "All members" }, ...memberOptions(members)]}
                 value={memberId}
                 onValueChange={setMemberId}
               />
@@ -85,7 +88,12 @@ function ContributionsPage() {
           }
         />
         <DataTable
-          empty={shown.length === 0 && "No contributions match these filters."}
+          empty={
+            shown.length === 0 &&
+            (contributions.length === 0
+              ? "No contributions yet."
+              : "No contributions match these filters.")
+          }
           columns={[
             { label: "Member" },
             { label: "Item" },
@@ -115,26 +123,31 @@ function ContributionsPage() {
   );
 }
 
-function ContributionActions({ contribution }: { contribution: PreviewContribution }) {
-  const name = `${contribution.quantity} × ${contribution.item} from ${previewMember(contribution.memberId)?.name}`;
+function ContributionActions({ contribution }: { contribution: ClubContribution }) {
+  const club = useClub();
+  const name = `${contribution.quantity} × ${contribution.item} from ${findMember(club, contribution.memberId)?.name ?? "Member"}`;
   return (
     <div className="flex flex-wrap gap-2">
-      <PreviewAction
+      <ClubAction
         label="Edit"
         ariaLabel={`Edit ${name}`}
         title="Edit contribution"
         saveLabel="Save contribution"
+        savedMessage="Contribution saved."
+        onSave={(form) => saveContribution(form, contribution.id)}
         size="sm"
         variant="outline"
       >
         <ContributionForm contribution={contribution} />
-      </PreviewAction>
-      <PreviewAction
+      </ClubAction>
+      <ClubAction
         label="Delete"
         ariaLabel={`Delete ${name}`}
         title="Delete this contribution?"
         description={`${name} will be removed from the club's records.`}
         saveLabel="Delete contribution"
+        savedMessage="Contribution deleted."
+        onSave={() => deleteContribution(contribution.id)}
         size="sm"
         variant="outline"
       />
@@ -142,21 +155,39 @@ function ContributionActions({ contribution }: { contribution: PreviewContributi
   );
 }
 
-function ContributionForm({ contribution }: { contribution?: PreviewContribution }) {
+function ContributionForm({ contribution }: { contribution?: ClubContribution }) {
+  const { members, today } = useClub();
   const [quantity, setQuantity] = useState(String(contribution?.quantity ?? 1));
   const [value, setValue] = useState(String(contribution?.value ?? 0));
   return (
     <div className="space-y-4">
       <SelectField
         label="Member"
-        options={memberOptions(previewMembers.filter((member) => member.status !== "rejected"))}
+        name="member_id"
+        options={memberOptions(
+          members.filter(
+            (member) => member.status !== "rejected" || member.id === contribution?.memberId,
+          ),
+        )}
         defaultValue={contribution?.memberId}
       />
       <div className="grid grid-cols-2 gap-4">
-        <SelectField label="Item" options={CONTRIBUTION_ITEMS} defaultValue={contribution?.item} />
-        <TextField label="Date" type="date" defaultValue={contribution?.date ?? PREVIEW_TODAY} />
+        <SelectField
+          label="Item"
+          name="item"
+          options={CONTRIBUTION_ITEMS}
+          defaultValue={contribution?.item}
+        />
+        <TextField
+          label="Date"
+          name="date"
+          type="date"
+          required
+          defaultValue={contribution?.date ?? today}
+        />
         <TextField
           label="Quantity"
+          name="quantity"
           type="number"
           min="1"
           value={quantity}
@@ -164,7 +195,10 @@ function ContributionForm({ contribution }: { contribution?: PreviewContribution
         />
         <TextField
           label="Total value (SAR)"
+          name="value"
           type="number"
+          step="0.01"
+          required
           min="0"
           value={value}
           onChange={(event) => setValue(event.target.value)}

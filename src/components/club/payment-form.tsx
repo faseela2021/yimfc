@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { FormOutcome, memberOptions, SelectField, TextField } from "./fields";
-import { PreviewAction } from "./workspace";
+import { ClubAction, FormOutcome } from "./club-action";
+import { memberOptions, SelectField, TextField } from "./fields";
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { memberCharges, PREVIEW_TODAY, previewMembers, previewPayments } from "@/lib/club-preview";
+import { useClub } from "@/hooks/use-club";
+import { recordPayment } from "@/lib/club-actions";
+import { memberCharges, type ClubData } from "@/lib/club-data";
 import {
   chargeBalances,
   FEE_TYPES,
@@ -28,16 +30,18 @@ export function RecordPayment({
   size?: ButtonProps["size"];
 }) {
   return (
-    <PreviewAction
+    <ClubAction
       label={label}
       title="Record a payment"
       description="Payments clear the oldest unpaid charge of the same fee type first."
       saveLabel="Record payment"
+      savedMessage="Payment recorded."
+      onSave={recordPayment}
       variant={variant}
       size={size}
     >
       <PaymentForm initialMemberId={memberId} initialType={feeType} />
-    </PreviewAction>
+    </ClubAction>
   );
 }
 
@@ -48,23 +52,22 @@ export function PaymentForm({
   initialMemberId?: string | undefined;
   initialType?: FeeType | undefined;
 }) {
-  const payers = previewMembers.filter((member) => member.status !== "rejected");
+  const club = useClub();
+  const payers = club.members.filter((member) => member.status !== "rejected");
   const [memberId, setMemberId] = useState(initialMemberId ?? payers[0]?.id ?? "");
-  const [type, setType] = useState<FeeType>(initialType ?? firstTypeOwed(memberId));
+  const [type, setType] = useState<FeeType>(initialType ?? firstTypeOwed(club, memberId));
   const [status, setStatus] = useState<PaymentStatus>("paid");
   const [amount, setAmount] = useState("");
 
-  const owed = memberCharges(memberId).filter((charge) => charge.type === type);
+  const owed = memberCharges(club, memberId).filter((charge) => charge.type === type);
   const outstanding = totalOutstanding(owed);
   const value = Number(amount);
   const error = amount === "" ? null : paymentError(value, status, outstanding);
+  // Applies only this payment, to what is still owed on each charge.
   const after = chargeBalances(
-    owed,
-    [
-      ...previewPayments,
-      { id: "new", memberId, type, amount: value, date: PREVIEW_TODAY, method: "Cash", status },
-    ],
-    PREVIEW_TODAY,
+    owed.map((charge) => ({ ...charge, amount: charge.outstanding })),
+    [{ id: "new", memberId, type, amount: value, date: club.today, method: "Cash", status }],
+    club.today,
   );
   const cleared = after.filter(
     (charge) =>
@@ -75,17 +78,19 @@ export function PaymentForm({
     <div className="space-y-4">
       <SelectField
         label="Member"
+        name="member_id"
         options={memberOptions(payers)}
         value={memberId}
         onValueChange={(id) => {
           setMemberId(id);
-          setType(firstTypeOwed(id));
+          setType(firstTypeOwed(club, id));
           setAmount("");
         }}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           label="Fee type"
+          name="fee_type"
           options={FEE_TYPES}
           value={type}
           onValueChange={(next) => {
@@ -95,6 +100,7 @@ export function PaymentForm({
         />
         <SelectField
           label="Payment status"
+          name="status"
           options={[
             { value: "paid", label: "Paid" },
             { value: "pending", label: "Pending" },
@@ -103,12 +109,20 @@ export function PaymentForm({
           value={status}
           onValueChange={(next) => setStatus(next as PaymentStatus)}
         />
-        <TextField label="Payment date" type="date" defaultValue={PREVIEW_TODAY} />
-        <SelectField label="Method" options={PAYMENT_METHODS} />
+        <TextField
+          label="Payment date"
+          name="date"
+          type="date"
+          required
+          defaultValue={club.today}
+        />
+        <SelectField label="Method" name="method" options={PAYMENT_METHODS} />
       </div>
       <div className="grid grid-cols-[1fr_auto] items-end gap-3">
         <TextField
           label="Amount (SAR)"
+          name="amount"
+          required
           type="number"
           inputMode="decimal"
           min="0"
@@ -148,6 +162,8 @@ export function PaymentForm({
   );
 }
 
-function firstTypeOwed(memberId: string): FeeType {
-  return memberCharges(memberId).find((charge) => charge.outstanding > 0)?.type ?? "Monthly Fee";
+function firstTypeOwed(club: ClubData, memberId: string): FeeType {
+  return (
+    memberCharges(club, memberId).find((charge) => charge.outstanding > 0)?.type ?? "Monthly Fee"
+  );
 }

@@ -1,21 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { ClubGate } from "@/components/club/club-gate";
 import { MemberProfile } from "@/components/club/member-profile";
 import { Workspace } from "@/components/club/workspace";
 import { Button } from "@/components/ui/button";
-import { previewMember } from "@/lib/club-preview";
+import { useClub } from "@/hooks/use-club";
+import { findMember } from "@/lib/club-data";
 import { meta } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/members/$memberId")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
   head: () => meta("Member profile", "Fees, payments, attendance and contributions for a member."),
-  component: MemberPage,
+  component: () => (
+    <ClubGate title="Member profile" adminOnly>
+      <MemberPage />
+    </ClubGate>
+  ),
 });
 
 function MemberPage() {
   const { memberId } = Route.useParams();
-  const member = previewMember(memberId);
+  const member = findMember(useClub(), memberId);
   const back = (
     <Button asChild variant="outline" className="rounded-lg text-xs shadow-none">
       <Link to="/members">

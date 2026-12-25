@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useMyMembership } from "@/hooks/use-account";
 import { supabase } from "@/integrations/supabase/client";
-import { shortDate } from "@/lib/club-preview";
+import { shortDate } from "@/lib/club-data";
 import { membershipState, type MembershipState } from "@/lib/member-registration";
 import { StatusBadge } from "./workspace";
 
@@ -43,6 +43,7 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
       return;
     }
     queryClient.removeQueries({ queryKey: ["my-membership"] });
+    queryClient.removeQueries({ queryKey: ["club"] });
   };
 
   let body;
@@ -95,7 +96,7 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
       {body}
       <Button asChild className="mt-7 h-12 w-full rounded-lg">
         <Link to="/dashboard">
-          Explore the club preview <ArrowRight />
+          Open the club <ArrowRight />
         </Link>
       </Button>
       <div className="mt-5 flex items-center justify-between gap-4 text-xs text-muted-foreground">

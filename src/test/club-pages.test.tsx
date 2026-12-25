@@ -1,19 +1,23 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render as renderPlain, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AdminForm, MemberDetailsFields } from "@/components/club/member-actions";
 import { SquadForm } from "@/components/club/match-forms";
 import { PaymentForm } from "@/components/club/payment-form";
 import { SessionForm } from "@/components/club/session-forms";
-import { previewFixtures, previewMembers } from "@/lib/club-preview";
+import { ClubContext } from "@/hooks/use-club";
+import { previewClub, previewFixtures, previewMembers } from "@/lib/club-preview";
 import { ADMIN_LIMIT_ERROR } from "@/lib/club-rules";
 import { routeTree } from "@/routeTree.gen";
 
 vi.mock("@/components/club/member-link", () => ({
   MemberLink: ({ memberId }: { memberId: string }) => <span>{memberId}</span>,
 }));
+
+const render = (ui: ReactNode) => renderPlain(<ClubContext value={previewClub}>{ui}</ClubContext>);
 
 describe("Club pages", () => {
   it.each([
@@ -69,10 +73,26 @@ describe("Club forms", () => {
   it("blocks a fourth admin and never offers rejected members", () => {
     const members = previewMembers.map((m) => (m.id === "arjun" ? { ...m, isAdmin: true } : m));
     render(<AdminForm members={members} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Make admin"), { target: { value: "shahid" } });
     expect(screen.getByRole("alert")).toHaveTextContent(ADMIN_LIMIT_ERROR);
     expect(screen.queryByRole("option", { name: "Rohan Das" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Remove Arjun Nair as admin" }));
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("never leaves the club without an admin", () => {
+    render(<AdminForm members={previewMembers} />);
+    fireEvent.click(screen.getByRole("button", { name: "Remove Adel Ibrahim as admin" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Faisal Ahmed as admin" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("at least one admin");
+  });
+
+  it("offers only members with an account as admins", () => {
+    const members = previewMembers.map((m) => (m.id === "arjun" ? { ...m, userId: null } : m));
+    render(<AdminForm members={members} />);
+    expect(screen.queryByRole("option", { name: "Arjun Nair" })).toBeNull();
   });
 
   it("asks before replacing a session on the same date", () => {

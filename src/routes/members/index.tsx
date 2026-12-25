@@ -1,30 +1,38 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { ClubGate } from "@/components/club/club-gate";
 import { DataTable, FilterChips } from "@/components/club/fields";
 import { AddMember, ManageAdmins, MemberReviewActions } from "@/components/club/member-actions";
 import { MemberLink } from "@/components/club/member-link";
 import { StatusBadge, Workspace } from "@/components/club/workspace";
 import { Input } from "@/components/ui/input";
-import { memberBalance, previewMembers } from "@/lib/club-preview";
+import { useClub } from "@/hooks/use-club";
+import { memberBalance, rateLabel } from "@/lib/club-data";
 import { ADMIN_LIMIT, meta, sar, type MemberStatus } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/members/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
   head: () => meta("Members", "The club roster, approvals, registration payments and admins."),
-  component: MembersPage,
+  component: () => (
+    <ClubGate title="Members" adminOnly>
+      <MembersPage />
+    </ClubGate>
+  ),
 });
 
 function MembersPage() {
+  const club = useClub();
+  const { members } = club;
   const [status, setStatus] = useState<"all" | MemberStatus>("all");
   const [search, setSearch] = useState("");
-  const count = (value: MemberStatus) => previewMembers.filter((m) => m.status === value).length;
-  const shown = previewMembers.filter(
+  const count = (value: MemberStatus) => members.filter((m) => m.status === value).length;
+  const shown = members.filter(
     (member) =>
       (status === "all" || member.status === status) &&
       member.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
-  const admins = previewMembers.filter((member) => member.isAdmin).length;
+  const admins = members.filter((member) => member.isAdmin).length;
   return (
     <Workspace
       title="Members"
@@ -42,7 +50,7 @@ function MembersPage() {
           value={status}
           onChange={setStatus}
           options={[
-            { value: "all", label: `All (${previewMembers.length})` },
+            { value: "all", label: `All (${members.length})` },
             { value: "pending", label: `Pending (${count("pending")})` },
             { value: "approved", label: `Approved (${count("approved")})` },
             { value: "rejected", label: `Rejected (${count("rejected")})` },
@@ -59,7 +67,10 @@ function MembersPage() {
       </div>
       <div className="panel overflow-hidden">
         <DataTable
-          empty={shown.length === 0 && "No members match this search."}
+          empty={
+            shown.length === 0 &&
+            (members.length === 0 ? "No members yet." : "No members match this search.")
+          }
           columns={[
             { label: "Member" },
             { label: "Status" },
@@ -83,11 +94,9 @@ function MembersPage() {
               <td className="hidden sm:table-cell">
                 {member.registrationPaid ? "Paid" : "Not paid"}
               </td>
-              <td className="hidden md:table-cell">
-                {member.status === "approved" ? `${member.attendance}%` : "–"}
-              </td>
+              <td className="hidden md:table-cell">{rateLabel(member.attendance)}</td>
               <td className="hidden whitespace-nowrap font-semibold sm:table-cell">
-                {sar(memberBalance(member.id))}
+                {sar(memberBalance(club, member.id))}
               </td>
               <td>
                 <div className="flex flex-wrap gap-2">
