@@ -2,6 +2,22 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import type { MemberStatus } from "@/lib/club-rules";
+
+// Declared here because the generated database types don't have the newer columns until Lovable
+// applies the sign-up database step and regenerates them.
+type MyMember = {
+  id: string;
+  full_name: string;
+  phone: string;
+  date_of_birth: string | null;
+  profession: string;
+  native_place: string;
+  local_address: string;
+  status: MemberStatus;
+  registration_paid: boolean;
+  joined_at: string;
+};
 
 /** The browser's session: undefined while it is being restored, null when signed out. */
 export function useSession() {
@@ -24,9 +40,12 @@ export function useMyMembership(userId: string | undefined) {
       const [member, admin] = await Promise.all([
         supabase
           .from("members")
-          .select("id,full_name,phone,status,registration_paid,joined_at")
+          .select(
+            "id,full_name,phone,date_of_birth,profession,native_place,local_address,status,registration_paid,joined_at",
+          )
           .eq("user_id", userId!)
-          .maybeSingle(),
+          .maybeSingle()
+          .overrideTypes<MyMember, { merge: false }>(),
         supabase
           .from("user_roles")
           .select("role")

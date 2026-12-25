@@ -23,6 +23,27 @@ export const registerSchema = z.object({
     .string()
     .trim()
     .regex(/^\+?[0-9][0-9 ()-]{6,19}$/, "Enter a valid phone number."),
+  date_of_birth: z.iso
+    .date({ error: "Enter your date of birth.", abort: true })
+    .refine(
+      (date) => date >= "1900-01-01" && date < new Date().toISOString().slice(0, 10),
+      "Enter a date of birth in the past.",
+    ),
+  profession: z
+    .string()
+    .trim()
+    .min(2, "Enter your profession.")
+    .max(80, "Use 80 characters or fewer."),
+  native_place: z
+    .string()
+    .trim()
+    .min(2, "Enter your native place.")
+    .max(80, "Use 80 characters or fewer."),
+  local_address: z
+    .string()
+    .trim()
+    .min(5, "Enter your local address.")
+    .max(200, "Use 200 characters or fewer."),
   email,
   password: newPassword,
 });

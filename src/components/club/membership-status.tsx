@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useMyMembership } from "@/hooks/use-account";
 import { supabase } from "@/integrations/supabase/client";
+import { shortDate } from "@/lib/club-preview";
 import { membershipState, type MembershipState } from "@/lib/member-registration";
 import { StatusBadge } from "./workspace";
 
@@ -69,6 +70,12 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
           <dl className="panel mt-7 space-y-4 p-5 text-xs">
             <Detail label="Name">{member.full_name}</Detail>
             <Detail label="Phone">{member.phone || "Not given"}</Detail>
+            <Detail label="Date of birth">
+              {member.date_of_birth ? shortDate(member.date_of_birth) : "Not given"}
+            </Detail>
+            <Detail label="Profession">{member.profession || "Not given"}</Detail>
+            <Detail label="Native place">{member.native_place || "Not given"}</Detail>
+            <Detail label="Local address">{member.local_address || "Not given"}</Detail>
             <Detail label="Membership">
               <StatusBadge status={member.status} />
             </Detail>
@@ -104,8 +111,8 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-semibold">{children}</dd>
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-semibold">{children}</dd>
     </div>
   );
 }

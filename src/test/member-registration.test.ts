@@ -9,6 +9,10 @@ import {
 const valid = {
   full_name: "  Sam Khan ",
   phone: "+966 50 000 0000",
+  date_of_birth: "1995-04-12",
+  profession: "Engineer",
+  native_place: "Kozhikode",
+  local_address: "Building 12, Malaz, Riyadh",
   email: " sam@example.com ",
   password: "morning-football",
 };
@@ -23,6 +27,12 @@ describe("Member registration", () => {
   it.each([
     ["full_name", " "],
     ["phone", "call me"],
+    ["date_of_birth", ""],
+    ["date_of_birth", "2999-01-01"],
+    ["date_of_birth", "1995-02-31"],
+    ["profession", ""],
+    ["native_place", ""],
+    ["local_address", ""],
     ["email", "sam@"],
     ["password", "short"],
   ])("rejects an invalid %s", (field, value) => {

@@ -89,7 +89,7 @@ function TextField<T extends FieldValues>({
   control: Control<T>;
   name: FieldPath<T>;
   label: string;
-  type?: "text" | "tel" | "email" | "password";
+  type?: "text" | "tel" | "date" | "email" | "password";
   autoComplete: string;
 }) {
   return (
@@ -143,7 +143,16 @@ export function RegisterForm({ onEmailSent }: { onEmailSent: (email: string) => 
   return (
     <AuthForm<RegisterValues>
       schema={registerSchema}
-      defaultValues={{ full_name: "", phone: "", email: "", password: "" }}
+      defaultValues={{
+        full_name: "",
+        phone: "",
+        date_of_birth: "",
+        profession: "",
+        native_place: "",
+        local_address: "",
+        email: "",
+        password: "",
+      }}
       submitLabel="Create my account"
       onSubmit={async ({ email, password, ...profile }) => {
         // The database copies these details into a pending member record. It never reads a
@@ -161,6 +170,31 @@ export function RegisterForm({ onEmailSent }: { onEmailSent: (email: string) => 
         <>
           <TextField control={control} name="full_name" label="Full name" autoComplete="name" />
           <TextField control={control} name="phone" label="Phone" type="tel" autoComplete="tel" />
+          <TextField
+            control={control}
+            name="date_of_birth"
+            label="Date of birth"
+            type="date"
+            autoComplete="bday"
+          />
+          <TextField
+            control={control}
+            name="profession"
+            label="Profession"
+            autoComplete="organization-title"
+          />
+          <TextField
+            control={control}
+            name="native_place"
+            label="Native place (hometown)"
+            autoComplete="off"
+          />
+          <TextField
+            control={control}
+            name="local_address"
+            label="Local address (where you live now)"
+            autoComplete="street-address"
+          />
           <TextField
             control={control}
             name="email"
