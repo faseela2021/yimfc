@@ -1,46 +1,122 @@
-import type { FeeType, MemberStatus } from './club-rules';
-export type PreviewMember = { id: string; name: string; initials: string; position: string; status: MemberStatus; registrationPaid: boolean; attendance: number; availability: number; due: number; joined: string; isAdmin: boolean };
+import {
+  canPlay,
+  chargeBalances,
+  MONTHLY_FEE,
+  totalOutstanding,
+  type Charge,
+  type ChargeBalance,
+  type FeeType,
+  type MemberStatus,
+  type Payment,
+} from "./club-rules";
+/** The sample season is fixed in time, so the preview looks the same on every visit. */
+export const PREVIEW_TODAY = "2026-12-25";
+/** The sample administrator, whose own records My Profile shows. */
+export const PREVIEW_VIEWER_ID = "adel";
+export type PreviewMember = { id: string; name: string; initials: string; position: string; status: MemberStatus; registrationPaid: boolean; attendance: number; availability: number; joined: string; isAdmin: boolean };
+export type PreviewSession = { id: string; date: string; start: string; end: string; ground: string; status: "scheduled" | "completed" | "cancelled"; source: "automatic" | "manual"; attended: string[] };
+export type PreviewFixture = { id: string; opponent: string; date: string; time: string; ground: string; cap: number; fee: number; penalty: number; kind: "friday" | "tournament"; status: "upcoming" | "completed" | "cancelled"; players: { memberId: string; confirmed: boolean; noShow: boolean }[] };
+export type PreviewContribution = { id: string; memberId: string; item: string; quantity: number; value: number; date: string };
 export const previewMembers: PreviewMember[] = [
-  { id: 'adel', name: 'Adel Ibrahim', initials: 'AI', position: 'Midfielder', status: 'approved', registrationPaid: true, attendance: 94, availability: 90, due: 5, joined: '01 Sep 2026', isAdmin: true },
-  { id: 'arjun', name: 'Arjun Nair', initials: 'AN', position: 'Forward', status: 'approved', registrationPaid: true, attendance: 88, availability: 85, due: 15, joined: '01 Sep 2026', isAdmin: false },
-  { id: 'faisal', name: 'Faisal Ahmed', initials: 'FA', position: 'Goalkeeper', status: 'approved', registrationPaid: true, attendance: 96, availability: 100, due: 0, joined: '01 Sep 2026', isAdmin: true },
-  { id: 'rahul', name: 'Rahul Menon', initials: 'RM', position: 'Defender', status: 'approved', registrationPaid: true, attendance: 82, availability: 80, due: 10, joined: '01 Oct 2026', isAdmin: false },
-  { id: 'shahid', name: 'Shahid Ali', initials: 'SA', position: 'Forward', status: 'approved', registrationPaid: true, attendance: 91, availability: 90, due: 5, joined: '01 Oct 2026', isAdmin: false },
-  { id: 'vivek', name: 'Vivek Kumar', initials: 'VK', position: 'Midfielder', status: 'pending', registrationPaid: false, attendance: 0, availability: 0, due: 5, joined: '22 Dec 2026', isAdmin: false },
-  { id: 'nabeel', name: 'Nabeel Hassan', initials: 'NH', position: 'Defender', status: 'pending', registrationPaid: true, attendance: 0, availability: 0, due: 5, joined: '24 Dec 2026', isAdmin: false },
-  { id: 'rohan', name: 'Rohan Das', initials: 'RD', position: 'Forward', status: 'rejected', registrationPaid: false, attendance: 0, availability: 0, due: 0, joined: '20 Dec 2026', isAdmin: false },
+  { id: 'adel', name: 'Adel Ibrahim', initials: 'AI', position: 'Midfielder', status: 'approved', registrationPaid: true, attendance: 94, availability: 90, joined: '01 Sep 2026', isAdmin: true },
+  { id: 'arjun', name: 'Arjun Nair', initials: 'AN', position: 'Forward', status: 'approved', registrationPaid: true, attendance: 88, availability: 85, joined: '01 Sep 2026', isAdmin: false },
+  { id: 'faisal', name: 'Faisal Ahmed', initials: 'FA', position: 'Goalkeeper', status: 'approved', registrationPaid: true, attendance: 96, availability: 100, joined: '01 Sep 2026', isAdmin: true },
+  { id: 'rahul', name: 'Rahul Menon', initials: 'RM', position: 'Defender', status: 'approved', registrationPaid: true, attendance: 82, availability: 80, joined: '01 Oct 2026', isAdmin: false },
+  { id: 'shahid', name: 'Shahid Ali', initials: 'SA', position: 'Forward', status: 'approved', registrationPaid: true, attendance: 91, availability: 90, joined: '01 Oct 2026', isAdmin: false },
+  { id: 'vivek', name: 'Vivek Kumar', initials: 'VK', position: 'Midfielder', status: 'pending', registrationPaid: false, attendance: 0, availability: 0, joined: '22 Dec 2026', isAdmin: false },
+  { id: 'nabeel', name: 'Nabeel Hassan', initials: 'NH', position: 'Defender', status: 'pending', registrationPaid: true, attendance: 0, availability: 0, joined: '24 Dec 2026', isAdmin: false },
+  { id: 'rohan', name: 'Rohan Das', initials: 'RD', position: 'Forward', status: 'rejected', registrationPaid: false, attendance: 0, availability: 0, joined: '20 Dec 2026', isAdmin: false },
 ];
-export const previewCharges: { id: string; memberId: string; type: FeeType; description: string; amount: number; outstanding: number; date: string; status: string }[] = [
-  { id: 'c1', memberId: 'arjun', type: 'Monthly Fee', description: 'September membership', amount: 5, outstanding: 5, date: '2026-09-01', status: 'overdue' },
-  { id: 'c2', memberId: 'arjun', type: 'Monthly Fee', description: 'October membership', amount: 5, outstanding: 5, date: '2026-10-01', status: 'overdue' },
-  { id: 'c3', memberId: 'arjun', type: 'Monthly Fee', description: 'November membership', amount: 5, outstanding: 5, date: '2026-11-01', status: 'overdue' },
-  { id: 'c4', memberId: 'adel', type: 'Monthly Fee', description: 'December membership', amount: 5, outstanding: 5, date: '2026-12-01', status: 'overdue' },
-  { id: 'c5', memberId: 'rahul', type: 'Monthly Fee', description: 'December membership', amount: 5, outstanding: 5, date: '2026-12-01', status: 'overdue' },
-  { id: 'c6', memberId: 'rahul', type: 'Friday Match Fee', description: 'Match vs Riyadh United', amount: 5, outstanding: 5, date: '2026-12-25', status: 'pending' },
-  { id: 'c7', memberId: 'shahid', type: 'Friday Match Fee', description: 'Match vs Riyadh United', amount: 5, outstanding: 5, date: '2026-12-25', status: 'pending' },
-  { id: 'c8', memberId: 'faisal', type: 'Membership Fee', description: 'Registration payment', amount: 20, outstanding: 0, date: '2026-09-01', status: 'paid' },
-  { id: 'c9', memberId: 'adel', type: 'Tournament Fee', description: 'Winter Cup', amount: 15, outstanding: 0, date: '2026-12-18', status: 'paid' },
-  { id: 'c10', memberId: 'vivek', type: 'Monthly Fee', description: 'December membership', amount: 5, outstanding: 5, date: '2026-12-01', status: 'overdue' },
-  { id: 'c11', memberId: 'nabeel', type: 'Monthly Fee', description: 'December membership', amount: 5, outstanding: 5, date: '2026-12-01', status: 'overdue' },
+export const previewSessions: PreviewSession[] = [
+  { id: "s1", date: "2026-12-26", start: "05:15", end: "06:45", ground: "Home ground, Malaz", status: "scheduled", source: "automatic", attended: [] },
+  { id: "s2", date: "2026-12-25", start: "05:15", end: "06:45", ground: "Home ground, Malaz", status: "completed", source: "automatic", attended: ["adel", "arjun", "faisal", "rahul", "shahid"] },
+  { id: "s3", date: "2026-12-24", start: "05:15", end: "06:45", ground: "Home ground, Malaz", status: "completed", source: "automatic", attended: ["adel", "arjun", "faisal", "shahid"] },
+  { id: "s4", date: "2026-12-23", start: "05:30", end: "07:00", ground: "Home ground, Malaz", status: "completed", source: "manual", attended: ["adel", "arjun", "faisal", "rahul", "shahid"] },
+  { id: "s5", date: "2026-12-22", start: "05:15", end: "06:45", ground: "Home ground, Malaz", status: "cancelled", source: "manual", attended: [] },
 ];
-export const previewPayments: { id: string; memberId: string; type: FeeType; amount: number; date: string; method: string; status: string }[] = [
-  { id: 'p1', memberId: 'faisal', type: 'Membership Fee', amount: 20, date: '2026-09-01', method: 'Cash', status: 'paid' },
-  { id: 'p2', memberId: 'adel', type: 'Tournament Fee', amount: 15, date: '2026-12-18', method: 'Bank transfer', status: 'paid' },
-  { id: 'p3', memberId: 'rahul', type: 'Friday Match Fee', amount: 5, date: '2026-12-25', method: 'Cash', status: 'pending' },
+/** Dates on which an admin switched the automatic session off. */
+export const previewDisabledDates = ["2026-12-31"];
+export const previewFixtures: PreviewFixture[] = [
+  { id: "m1", opponent: "Riyadh United", date: "2026-12-25", time: "06:00", ground: "Big ground, Riyadh", cap: 16, fee: 5, penalty: 10, kind: "friday", status: "upcoming", players: squad(["adel", "arjun", "faisal", "rahul", "shahid"], { confirmed: true }) },
+  { id: "m2", opponent: "Malaz Strikers", date: "2027-01-01", time: "06:00", ground: "Big ground, Riyadh", cap: 14, fee: 5, penalty: 10, kind: "friday", status: "upcoming", players: squad(["arjun", "faisal", "shahid"]) },
+  { id: "m4", opponent: "Four-a-side Cup", date: "2027-01-08", time: "07:00", ground: "Tournament ground", cap: 4, fee: 10, penalty: 10, kind: "tournament", status: "upcoming", players: squad(["adel", "arjun", "faisal", "rahul", "shahid"]) },
+  { id: "m3", opponent: "Winter Cup", date: "2026-12-18", time: "07:00", ground: "Tournament ground", cap: 16, fee: 15, penalty: 10, kind: "tournament", status: "completed", players: squad(["adel", "arjun", "faisal", "rahul", "shahid"], { confirmed: true, noShow: ["rahul"] }) },
 ];
-export const previewSessions = [
-  { id: 's1', date: '2026-12-26', day: 'Saturday', start: '5:15 AM', end: '6:45 AM', count: 0, status: 'scheduled', source: 'automatic' },
-  { id: 's2', date: '2026-12-25', day: 'Friday', start: '5:15 AM', end: '6:45 AM', count: 5, status: 'completed', source: 'automatic' },
-  { id: 's3', date: '2026-12-24', day: 'Thursday', start: '5:15 AM', end: '6:45 AM', count: 4, status: 'completed', source: 'automatic' },
-  { id: 's4', date: '2026-12-23', day: 'Wednesday', start: '5:30 AM', end: '7:00 AM', count: 5, status: 'completed', source: 'manual' },
-  { id: 's5', date: '2026-12-22', day: 'Tuesday', start: '5:15 AM', end: '6:45 AM', count: 0, status: 'cancelled', source: 'manual' },
+function squad(ids: string[], options: { confirmed?: boolean; noShow?: string[] } = {}) {
+  return ids.map((memberId) => ({
+    memberId,
+    confirmed: options.confirmed ?? false,
+    noShow: options.noShow?.includes(memberId) ?? false,
+  }));
+}
+function monthlyFees(memberId: string, months: string[]): Charge[] {
+  return months.map((month) => ({
+    id: `monthly-${memberId}-${month}`,
+    memberId,
+    type: "Monthly Fee",
+    description: `${monthLabel(`${month}-01`)} membership`,
+    amount: MONTHLY_FEE,
+    date: `${month}-01`,
+  }));
+}
+function registrationFee(memberId: string, date: string): Charge {
+  return { id: `registration-${memberId}`, memberId, type: "Membership Fee", description: "Registration payment", amount: 20, date };
+}
+/** Confirmed players owe the match fee, and no-shows owe the penalty on top. */
+function fixtureFees(fixture: PreviewFixture): Charge[] {
+  const type: FeeType = fixture.kind === "tournament" ? "Tournament Fee" : "Friday Match Fee";
+  const name = fixture.kind === "tournament" ? fixture.opponent : `Match vs ${fixture.opponent}`;
+  return fixture.players.flatMap(({ memberId, confirmed, noShow }) => {
+    const charges: Charge[] = [];
+    if (confirmed) charges.push({ id: `fixture-${fixture.id}-${memberId}`, memberId, type, description: name, amount: fixture.fee, date: fixture.date });
+    if (noShow) charges.push({ id: `penalty-${fixture.id}-${memberId}`, memberId, type, description: `No-show penalty, ${fixture.opponent}`, amount: fixture.penalty, date: fixture.date });
+    return charges;
+  });
+}
+const charges: Charge[] = [
+  registrationFee("adel", "2026-09-01"),
+  registrationFee("arjun", "2026-09-01"),
+  registrationFee("faisal", "2026-09-01"),
+  registrationFee("rahul", "2026-10-01"),
+  registrationFee("shahid", "2026-10-01"),
+  registrationFee("vivek", "2026-12-22"),
+  registrationFee("nabeel", "2026-12-24"),
+  ...monthlyFees("adel", ["2026-09", "2026-10", "2026-11", "2026-12"]),
+  ...monthlyFees("arjun", ["2026-09", "2026-10", "2026-11", "2026-12"]),
+  ...monthlyFees("faisal", ["2026-09", "2026-10", "2026-11", "2026-12"]),
+  ...monthlyFees("rahul", ["2026-10", "2026-11", "2026-12"]),
+  ...monthlyFees("shahid", ["2026-10", "2026-11", "2026-12"]),
+  ...previewFixtures.flatMap(fixtureFees),
 ];
-export const previewFixtures = [
-  { id: 'm1', opponent: 'Riyadh United', date: '2026-12-25', day: 'Friday', time: '6:00 AM', ground: 'Big ground, Riyadh', cap: 16, confirmed: 5, available: 5, fee: 5, penalty: 10, kind: 'friday', status: 'upcoming' },
-  { id: 'm2', opponent: 'Malaz Strikers', date: '2027-01-01', day: 'Friday', time: '6:00 AM', ground: 'Big ground, Riyadh', cap: 14, confirmed: 0, available: 3, fee: 5, penalty: 10, kind: 'friday', status: 'upcoming' },
-  { id: 'm3', opponent: 'Winter Cup', date: '2026-12-18', day: 'Friday', time: '7:00 AM', ground: 'Tournament ground', cap: 16, confirmed: 5, available: 5, fee: 15, penalty: 10, kind: 'tournament', status: 'completed' },
+export const previewPayments: Payment[] = [
+  { id: "p1", memberId: "rahul", type: "Friday Match Fee", amount: 5, date: "2026-12-25", method: "Cash", status: "pending" },
+  { id: "p2", memberId: "shahid", type: "Friday Match Fee", amount: 2, date: "2026-12-25", method: "Cash", status: "paid" },
+  { id: "p3", memberId: "faisal", type: "Friday Match Fee", amount: 5, date: "2026-12-25", method: "Bank transfer", status: "paid" },
+  { id: "p4", memberId: "adel", type: "Friday Match Fee", amount: 5, date: "2026-12-24", method: "Cash", status: "paid" },
+  { id: "p5", memberId: "arjun", type: "Friday Match Fee", amount: 5, date: "2026-12-24", method: "Cash", status: "paid" },
+  { id: "p6", memberId: "nabeel", type: "Membership Fee", amount: 20, date: "2026-12-24", method: "Bank transfer", status: "paid" },
+  { id: "p7", memberId: "rahul", type: "Tournament Fee", amount: 25, date: "2026-12-20", method: "Cash", status: "paid" },
+  { id: "p8", memberId: "adel", type: "Tournament Fee", amount: 15, date: "2026-12-18", method: "Bank transfer", status: "paid" },
+  { id: "p9", memberId: "arjun", type: "Tournament Fee", amount: 15, date: "2026-12-18", method: "Cash", status: "paid" },
+  { id: "p10", memberId: "faisal", type: "Tournament Fee", amount: 15, date: "2026-12-18", method: "Bank transfer", status: "paid" },
+  { id: "p11", memberId: "shahid", type: "Tournament Fee", amount: 15, date: "2026-12-18", method: "Cash", status: "paid" },
+  { id: "p12", memberId: "shahid", type: "Monthly Fee", amount: 15, date: "2026-12-02", method: "Cash", status: "paid" },
+  { id: "p13", memberId: "faisal", type: "Monthly Fee", amount: 20, date: "2026-12-01", method: "Bank transfer", status: "paid" },
+  { id: "p14", memberId: "rahul", type: "Monthly Fee", amount: 10, date: "2026-11-03", method: "Cash", status: "paid" },
+  { id: "p15", memberId: "adel", type: "Monthly Fee", amount: 15, date: "2026-11-02", method: "Cash", status: "paid" },
+  { id: "p16", memberId: "rahul", type: "Membership Fee", amount: 20, date: "2026-10-01", method: "Cash", status: "paid" },
+  { id: "p17", memberId: "shahid", type: "Membership Fee", amount: 20, date: "2026-10-01", method: "Cash", status: "paid" },
+  { id: "p18", memberId: "arjun", type: "Monthly Fee", amount: 5, date: "2026-09-03", method: "Cash", status: "paid" },
+  { id: "p19", memberId: "adel", type: "Membership Fee", amount: 20, date: "2026-09-01", method: "Cash", status: "paid" },
+  { id: "p20", memberId: "arjun", type: "Membership Fee", amount: 20, date: "2026-09-01", method: "Cash", status: "paid" },
+  { id: "p21", memberId: "faisal", type: "Membership Fee", amount: 20, date: "2026-09-01", method: "Cash", status: "paid" },
 ];
-export const previewContributions = [
+export const previewCharges: ChargeBalance[] = chargeBalances(charges, previewPayments, PREVIEW_TODAY);
+export const previewNotes: Record<string, string> = {
+  arjun: "Three months of fees outstanding. Agreed to settle them at the next Friday match.",
+  rahul: "Missed the Winter Cup without notice. Penalty paid.",
+};
+export const previewContributions: PreviewContribution[] = [
   { id: 'e1', memberId: 'adel', item: 'Footballs', quantity: 2, value: 120, date: '2026-12-15' },
   { id: 'e2', memberId: 'faisal', item: 'Bibs', quantity: 12, value: 90, date: '2026-12-10' },
   { id: 'e3', memberId: 'rahul', item: 'Cones', quantity: 20, value: 40, date: '2026-12-08' },
@@ -49,3 +125,9 @@ export const previewContributions = [
 ];
 export function previewMember(id: string) { return previewMembers.find(m => m.id === id); }
 export function shortDate(date: string) { return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+export function dayName(date: string) { return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" }); }
+export function monthLabel(date: string) { return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); }
+export function memberCharges(memberId: string) { return previewCharges.filter((charge) => charge.memberId === memberId); }
+export function memberBalance(memberId: string) { return totalOutstanding(memberCharges(memberId)); }
+/** Members who may attend sessions and play: approved, with registration payment confirmed. */
+export const eligibleMembers = previewMembers.filter((member) => canPlay({ status: member.status, registration_paid: member.registrationPaid }));
