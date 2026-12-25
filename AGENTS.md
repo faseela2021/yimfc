@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Club application architecture
+- Use TanStack Start with the existing shadcn/ui controls and Lovable Cloud; keep all business writes protected by database RLS and validation functions, because screen visibility is not an access boundary.
+- Store account roles only in user_roles, and model charges separately from payment allocations so partial payments and recurring fees remain auditable.
+- Keep an explicitly labeled, read-only sample workspace separate from live club records, because demonstrations must never create or expose private member data.

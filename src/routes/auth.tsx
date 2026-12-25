@@ -1,0 +1,12 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Brand } from '@/components/club/brand';
+import { Button } from '@/components/ui/button';
+import { clubSettingsQuery } from '@/lib/club-settings.functions';
+import { meta } from '@/lib/club-rules';
+export const Route = createFileRoute('/auth')({ loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()), head: () => meta('Member access', 'Sign in and register for your football club.'), component: MemberAccess });
+function MemberAccess() {
+  const { data: settings } = useSuspenseQuery(clubSettingsQuery());
+  return <div className="min-h-screen"><div className="page-width flex items-center justify-between py-7"><Brand name={settings.club_name} /><Link to="/" className="flex gap-2 text-xs text-muted-foreground"><ArrowLeft className="h-4 w-4" /> Club home</Link></div><main className="mx-auto max-w-[480px] px-6 py-16"><div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary text-primary"><ShieldCheck className="h-7 w-7" /></div><span className="label-kicker text-primary">YOUR CLUB. YOUR COMMUNITY.</span><h1 className="mt-4 text-4xl font-extrabold tracking-tight">Welcome to the squad.</h1><p className="mt-5 text-sm leading-7 text-muted-foreground">Member access is not enabled yet. Before sign-in is connected, the club owner needs to confirm which member profile information should be stored.</p><div className="panel mt-7 p-5"><h2 className="text-sm font-semibold">Registration, made simple</h2><div className="mt-4 space-y-4">{['Create your member account', 'Wait for admin approval and registration payment confirmation', 'Join morning sessions and Friday matches'].map((s,i) => <div key={s} className="flex gap-3 text-xs leading-6"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-primary">{i+1}</span>{s}</div>)}</div></div><Button asChild className="mt-7 h-12 w-full rounded-lg"><Link to="/dashboard">Explore the read-only club preview <ArrowRight /></Link></Button><p className="mt-5 flex items-center justify-center gap-2 text-[10px] text-muted-foreground"><CheckCircle2 className="h-3.5 w-3.5 text-primary" /> No account or payment is created in the preview.</p></main></div>;
+}
