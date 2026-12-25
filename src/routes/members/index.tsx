@@ -73,10 +73,9 @@ function MembersPage() {
             <tr key={member.id}>
               <td>
                 <MemberLink memberId={member.id} />
-                <span className="ml-[42px] block text-[11px] text-muted-foreground">
-                  {member.position}
-                  {member.isAdmin && " · Admin"}
-                </span>
+                {member.isAdmin && (
+                  <span className="ml-[42px] block text-[11px] text-muted-foreground">Admin</span>
+                )}
               </td>
               <td>
                 <StatusBadge status={member.status} />

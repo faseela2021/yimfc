@@ -28,7 +28,6 @@ export const MONTHLY_FEE = 5;
 export const ADMIN_LIMIT = 3;
 export const PAYMENT_METHODS = ["Cash", "Bank transfer", "Other"] as const;
 export const CONTRIBUTION_ITEMS = ["Footballs", "Bibs", "Cones", "First-aid", "Jerseys"] as const;
-export const POSITIONS = ["Goalkeeper", "Defender", "Midfielder", "Forward"] as const;
 
 export type Charge = {
   id: string;

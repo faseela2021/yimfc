@@ -13,19 +13,19 @@ import {
 export const PREVIEW_TODAY = "2026-12-25";
 /** The sample administrator, whose own records My Profile shows. */
 export const PREVIEW_VIEWER_ID = "adel";
-export type PreviewMember = { id: string; name: string; initials: string; position: string; status: MemberStatus; registrationPaid: boolean; attendance: number; availability: number; joined: string; isAdmin: boolean };
+export type PreviewMember = { id: string; name: string; initials: string; phone: string; dateOfBirth: string; profession: string; nativePlace: string; localAddress: string; status: MemberStatus; registrationPaid: boolean; attendance: number; availability: number; joined: string; isAdmin: boolean };
 export type PreviewSession = { id: string; date: string; start: string; end: string; ground: string; status: "scheduled" | "completed" | "cancelled"; source: "automatic" | "manual"; attended: string[] };
 export type PreviewFixture = { id: string; opponent: string; date: string; time: string; ground: string; cap: number; fee: number; penalty: number; kind: "friday" | "tournament"; status: "upcoming" | "completed" | "cancelled"; players: { memberId: string; confirmed: boolean; noShow: boolean }[] };
 export type PreviewContribution = { id: string; memberId: string; item: string; quantity: number; value: number; date: string };
 export const previewMembers: PreviewMember[] = [
-  { id: 'adel', name: 'Adel Ibrahim', initials: 'AI', position: 'Midfielder', status: 'approved', registrationPaid: true, attendance: 94, availability: 90, joined: '01 Sep 2026', isAdmin: true },
-  { id: 'arjun', name: 'Arjun Nair', initials: 'AN', position: 'Forward', status: 'approved', registrationPaid: true, attendance: 88, availability: 85, joined: '01 Sep 2026', isAdmin: false },
-  { id: 'faisal', name: 'Faisal Ahmed', initials: 'FA', position: 'Goalkeeper', status: 'approved', registrationPaid: true, attendance: 96, availability: 100, joined: '01 Sep 2026', isAdmin: true },
-  { id: 'rahul', name: 'Rahul Menon', initials: 'RM', position: 'Defender', status: 'approved', registrationPaid: true, attendance: 82, availability: 80, joined: '01 Oct 2026', isAdmin: false },
-  { id: 'shahid', name: 'Shahid Ali', initials: 'SA', position: 'Forward', status: 'approved', registrationPaid: true, attendance: 91, availability: 90, joined: '01 Oct 2026', isAdmin: false },
-  { id: 'vivek', name: 'Vivek Kumar', initials: 'VK', position: 'Midfielder', status: 'pending', registrationPaid: false, attendance: 0, availability: 0, joined: '22 Dec 2026', isAdmin: false },
-  { id: 'nabeel', name: 'Nabeel Hassan', initials: 'NH', position: 'Defender', status: 'pending', registrationPaid: true, attendance: 0, availability: 0, joined: '24 Dec 2026', isAdmin: false },
-  { id: 'rohan', name: 'Rohan Das', initials: 'RD', position: 'Forward', status: 'rejected', registrationPaid: false, attendance: 0, availability: 0, joined: '20 Dec 2026', isAdmin: false },
+  { id: 'adel', name: 'Adel Ibrahim', initials: 'AI', phone: '+966 50 000 0001', dateOfBirth: '1990-04-12', profession: 'Accountant', nativePlace: 'Kozhikode, Kerala', localAddress: 'Al Malaz, Riyadh', status: 'approved', registrationPaid: true, attendance: 94, availability: 90, joined: '01 Sep 2026', isAdmin: true },
+  { id: 'arjun', name: 'Arjun Nair', initials: 'AN', phone: '+966 50 000 0002', dateOfBirth: '1996-08-03', profession: 'Software engineer', nativePlace: 'Kochi, Kerala', localAddress: 'Al Olaya, Riyadh', status: 'approved', registrationPaid: true, attendance: 88, availability: 85, joined: '01 Sep 2026', isAdmin: false },
+  { id: 'faisal', name: 'Faisal Ahmed', initials: 'FA', phone: '+966 50 000 0003', dateOfBirth: '1988-11-21', profession: 'Site supervisor', nativePlace: 'Hyderabad, Telangana', localAddress: 'Al Malaz, Riyadh', status: 'approved', registrationPaid: true, attendance: 96, availability: 100, joined: '01 Sep 2026', isAdmin: true },
+  { id: 'rahul', name: 'Rahul Menon', initials: 'RM', phone: '+966 50 000 0004', dateOfBirth: '1993-02-17', profession: 'Sales executive', nativePlace: 'Thrissur, Kerala', localAddress: 'Al Batha, Riyadh', status: 'approved', registrationPaid: true, attendance: 82, availability: 80, joined: '01 Oct 2026', isAdmin: false },
+  { id: 'shahid', name: 'Shahid Ali', initials: 'SA', phone: '+966 50 000 0005', dateOfBirth: '1995-06-30', profession: 'Electrician', nativePlace: 'Lucknow, Uttar Pradesh', localAddress: 'Al Murabba, Riyadh', status: 'approved', registrationPaid: true, attendance: 91, availability: 90, joined: '01 Oct 2026', isAdmin: false },
+  { id: 'vivek', name: 'Vivek Kumar', initials: 'VK', phone: '+966 50 000 0006', dateOfBirth: '1998-09-09', profession: 'Nurse', nativePlace: 'Chennai, Tamil Nadu', localAddress: 'Al Sulimaniyah, Riyadh', status: 'pending', registrationPaid: false, attendance: 0, availability: 0, joined: '22 Dec 2026', isAdmin: false },
+  { id: 'nabeel', name: 'Nabeel Hassan', initials: 'NH', phone: '+966 50 000 0007', dateOfBirth: '1992-12-05', profession: 'Driver', nativePlace: 'Malappuram, Kerala', localAddress: 'Al Malaz, Riyadh', status: 'pending', registrationPaid: true, attendance: 0, availability: 0, joined: '24 Dec 2026', isAdmin: false },
+  { id: 'rohan', name: 'Rohan Das', initials: 'RD', phone: '+966 50 000 0008', dateOfBirth: '1997-03-26', profession: 'Technician', nativePlace: 'Mumbai, Maharashtra', localAddress: 'Al Naseem, Riyadh', status: 'rejected', registrationPaid: false, attendance: 0, availability: 0, joined: '20 Dec 2026', isAdmin: false },
 ];
 export const previewSessions: PreviewSession[] = [
   { id: "s1", date: "2026-12-26", start: "05:15", end: "06:45", ground: "Home ground, Malaz", status: "scheduled", source: "automatic", attended: [] },

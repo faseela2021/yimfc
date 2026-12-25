@@ -3,7 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AdminForm } from "@/components/club/member-actions";
+import { AdminForm, MemberDetailsFields } from "@/components/club/member-actions";
 import { SquadForm } from "@/components/club/match-forms";
 import { PaymentForm } from "@/components/club/payment-form";
 import { SessionForm } from "@/components/club/session-forms";
@@ -40,6 +40,20 @@ describe("Club forms", () => {
     expect(screen.getByText("SAR 8 left to pay")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Amount (SAR)"), { target: { value: "16" } });
     expect(screen.getByRole("alert")).toHaveTextContent("exceeds the outstanding balance");
+  });
+
+  it("asks for the member details the club stores, without a position", () => {
+    render(<MemberDetailsFields />);
+    for (const label of [
+      "Full name",
+      "Phone",
+      "Date of birth",
+      "Profession",
+      "Native place",
+      "Local address",
+    ])
+      expect(screen.getByLabelText(label)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/position/i)).toBeNull();
   });
 
   it("stops a squad at its cap", () => {

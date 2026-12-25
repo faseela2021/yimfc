@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Activity, CalendarCheck, Package, Wallet } from "lucide-react";
 import { DataTable, PanelHeader } from "./fields";
-import { EditNotes, MemberReviewActions } from "./member-actions";
+import { EditMember, EditNotes, MemberReviewActions } from "./member-actions";
 import { RecordPayment } from "./payment-form";
 import { StatCard, StatusBadge } from "./workspace";
 import {
@@ -54,9 +54,7 @@ export function MemberProfile({
               </span>
             )}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            {member.position} · Joined {member.joined}
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">Joined {member.joined}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Registration payment {member.registrationPaid ? "confirmed" : "not confirmed"} ·{" "}
             {playable ? "Can play" : "Cannot play yet"}
@@ -70,6 +68,24 @@ export function MemberProfile({
             )}
           </div>
         )}
+      </div>
+
+      <div className="panel">
+        <PanelHeader title="Personal details" action={isAdmin && <EditMember member={member} />} />
+        <dl className="grid gap-5 p-5 text-xs sm:grid-cols-2 xl:grid-cols-5">
+          {[
+            ["Phone", member.phone],
+            ["Date of birth", shortDate(member.dateOfBirth)],
+            ["Profession", member.profession],
+            ["Native place", member.nativePlace],
+            ["Local address", member.localAddress],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-[11px] text-muted-foreground">{label}</dt>
+              <dd className="mt-1 font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">

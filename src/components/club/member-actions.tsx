@@ -14,7 +14,6 @@ import {
 import {
   ADMIN_LIMIT,
   PAYMENT_METHODS,
-  POSITIONS,
   promotionError,
   sar,
   totalOutstanding,
@@ -29,14 +28,45 @@ export function AddMember() {
       saveLabel="Add member"
     >
       <div className="space-y-4">
-        <TextField label="Full name" autoComplete="off" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Phone" type="tel" autoComplete="off" />
-          <SelectField label="Position" options={POSITIONS} defaultValue="Midfielder" />
-          <TextField label="Join date" type="date" defaultValue={PREVIEW_TODAY} />
-        </div>
+        <MemberDetailsFields />
+        <TextField label="Join date" type="date" defaultValue={PREVIEW_TODAY} />
       </div>
     </PreviewAction>
+  );
+}
+
+export function EditMember({ member }: { member: PreviewMember }) {
+  return (
+    <PreviewAction
+      label="Edit details"
+      title={`Edit details for ${member.name}`}
+      saveLabel="Save details"
+      size="sm"
+      variant="outline"
+    >
+      <MemberDetailsFields member={member} />
+    </PreviewAction>
+  );
+}
+
+/** The personal details the club stores for each member. */
+export function MemberDetailsFields({ member }: { member?: PreviewMember }) {
+  return (
+    <div className="space-y-4">
+      <TextField label="Full name" autoComplete="off" defaultValue={member?.name} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField label="Phone" type="tel" autoComplete="off" defaultValue={member?.phone} />
+        <TextField
+          label="Date of birth"
+          type="date"
+          max={PREVIEW_TODAY}
+          defaultValue={member?.dateOfBirth}
+        />
+        <TextField label="Profession" autoComplete="off" defaultValue={member?.profession} />
+        <TextField label="Native place" autoComplete="off" defaultValue={member?.nativePlace} />
+      </div>
+      <TextField label="Local address" autoComplete="off" defaultValue={member?.localAddress} />
+    </div>
   );
 }
 

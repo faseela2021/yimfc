@@ -163,7 +163,6 @@ export function SquadForm({ fixture }: { fixture: PreviewFixture }) {
         <CheckField
           key={memberId}
           label={previewMember(memberId)?.name}
-          detail={previewMember(memberId)?.position}
           checked={squad.includes(memberId)}
           onCheckedChange={(checked) =>
             setSquad(checked ? [...squad, memberId] : squad.filter((id) => id !== memberId))
