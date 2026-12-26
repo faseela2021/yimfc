@@ -53,9 +53,15 @@ describe("Member registration", () => {
     );
     expect(membershipState({ status: "approved", registration_paid: true })).toBe("ready");
   });
-  it("explains known sign-in errors and hides unknown ones", () => {
+  it("explains known sign-in errors and gives a reference for others", () => {
     expect(authErrorMessage({ code: "email_not_confirmed" })).toContain("Confirm your email");
-    expect(authErrorMessage({ code: "unexpected_failure" })).toContain("Something went wrong");
+    expect(authErrorMessage({ code: "email_provider_disabled" })).toContain("switched off");
+    expect(authErrorMessage({ code: "weak_password" })).toContain("too easy to guess");
+    expect(authErrorMessage({ code: "unexpected_failure" })).toContain(
+      "(Error: unexpected_failure)",
+    );
+    expect(authErrorMessage({ status: 500 })).toContain("(Error: 500)");
+    expect(authErrorMessage({})).toMatch(/in a moment\.$/);
   });
   it("ignores unknown modes in the address", () => {
     expect(parseAuthMode("register")).toBe("register");

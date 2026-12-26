@@ -32,7 +32,7 @@ import {
   type SignInValues,
 } from "@/lib/member-registration";
 
-type AuthResult = { error: { code?: string | undefined } | null };
+type AuthResult = { error: { code?: string | undefined; status?: number | undefined } | null };
 
 function AuthForm<T extends FieldValues>({
   schema,
