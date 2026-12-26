@@ -279,11 +279,15 @@ export type Database = {
       members: {
         Row: {
           created_at: string
+          date_of_birth: string | null
           full_name: string
           id: string
           joined_at: string
+          local_address: string
+          native_place: string
           phone: string
           position: string
+          profession: string
           registration_paid: boolean
           status: Database["public"]["Enums"]["member_status"]
           user_id: string | null
@@ -291,22 +295,30 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          date_of_birth?: string | null
           full_name: string
           id?: string
           joined_at?: string
+          local_address?: string
+          native_place?: string
           phone?: string
           position?: string
+          profession?: string
           registration_paid?: boolean
           status?: Database["public"]["Enums"]["member_status"]
           user_id?: string | null
         }
         Update: {
           created_at?: string
+          date_of_birth?: string | null
           full_name?: string
           id?: string
           joined_at?: string
+          local_address?: string
+          native_place?: string
           phone?: string
           position?: string
+          profession?: string
           registration_paid?: boolean
           status?: Database["public"]["Enums"]["member_status"]
           user_id?: string | null
