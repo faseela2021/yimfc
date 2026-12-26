@@ -529,6 +529,10 @@ export type Database = {
       }
     }
     Functions: {
+      charge_monthly_fee: {
+        Args: { _member_id?: string; _month: string }
+        Returns: number
+      }
       club_finance_summary: {
         Args: Record<PropertyKey, never>
         Returns: {
