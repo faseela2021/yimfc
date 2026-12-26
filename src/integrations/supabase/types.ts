@@ -538,6 +538,10 @@ export type Database = {
           outstanding: number
         }[]
       }
+      confirm_registration_payment: {
+        Args: { _date: string; _member_id: string; _method: string }
+        Returns: undefined
+      }
       contribution_summary: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -554,6 +558,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      link_member_account: {
+        Args: { _member_id: string; _registration_id: string }
+        Returns: undefined
       }
       mark_payment_paid: { Args: { _payment_id: string }; Returns: undefined }
       my_member_id: { Args: Record<PropertyKey, never>; Returns: string }

@@ -15,6 +15,13 @@
       "when": 1798261892836,
       "tag": "0001_member_registration_details",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798277897144,
+      "tag": "0002_member_admin_functions",
+      "breakpoints": true
     }
   ]
 }
