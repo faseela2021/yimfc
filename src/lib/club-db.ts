@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
-// These come from database steps applied in Lovable. They are declared here because the generated
+// These come from a database step applied in Lovable. They are declared here because the generated
 // types don't have them until Lovable regenerates those.
 type Public = Database["public"];
 type Settings = Public["Tables"]["club_settings"];
@@ -17,7 +17,7 @@ type ThulliRow = {
   created_at: string;
 };
 type ClubDatabase = Omit<Database, "public"> & {
-  public: Omit<Public, "Functions" | "Tables"> & {
+  public: Omit<Public, "Tables"> & {
     Tables: Omit<Public["Tables"], "club_settings"> & {
       club_settings: Omit<Settings, "Row" | "Insert" | "Update"> & {
         Row: Settings["Row"] & SettingsFees;
@@ -30,9 +30,6 @@ type ClubDatabase = Omit<Database, "public"> & {
         Update: Partial<ThulliRow>;
         Relationships: [];
       };
-    };
-    Functions: Public["Functions"] & {
-      charge_monthly_fee: { Args: { _month: string; _member_id?: string }; Returns: number };
     };
   };
 };
