@@ -67,11 +67,23 @@ const AUTH_ERRORS: Record<string, string> = {
   weak_password: "That password is too easy to guess. Please choose a stronger one.",
   same_password: "Choose a password you haven’t used here before.",
   signup_disabled: "Registration is closed right now. Please contact a club admin.",
+  email_provider_disabled:
+    "Registration and sign-in by email are switched off right now. Please contact a club admin.",
+  email_address_invalid: "That email address can’t be used. Please check it or try another.",
+  email_address_not_authorized:
+    "We can’t send email to that address yet. Please contact a club admin.",
   over_email_send_rate_limit: "Too many emails were requested. Please wait a few minutes.",
   over_request_rate_limit: "Too many attempts. Please wait a few minutes.",
 };
-export function authErrorMessage(error: { code?: string | undefined }) {
-  return AUTH_ERRORS[error.code ?? ""] ?? "Something went wrong. Please try again in a moment.";
+export function authErrorMessage(error: {
+  code?: string | undefined;
+  status?: number | undefined;
+}) {
+  const known = AUTH_ERRORS[error.code ?? ""];
+  if (known) return known;
+  // The reference lets a member report which failure they hit.
+  const reference = error.code ?? error.status;
+  return `Something went wrong. Please try again in a moment.${reference ? ` (Error: ${reference})` : ""}`;
 }
 
 export type MembershipState = "missing" | "pending" | "awaiting-payment" | "ready" | "rejected";
