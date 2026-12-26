@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Activity, CalendarCheck, Package, Wallet } from "lucide-react";
 import { DataTable, PanelHeader } from "./fields";
 import { EditMember, EditNotes, MemberReviewActions } from "./member-actions";
-import { RecordPayment } from "./payment-form";
+import { ChargeMonthlyFee, RecordPayment } from "./payment-form";
 import { StatCard, StatusBadge } from "./workspace";
 import { useClub } from "@/hooks/use-club";
 import {
@@ -66,7 +66,10 @@ export function MemberProfile({
           <div className="flex flex-wrap gap-2">
             <MemberReviewActions member={member} />
             {member.status !== "rejected" && (
-              <RecordPayment memberId={member.id} size="sm" variant="outline" />
+              <>
+                <ChargeMonthlyFee memberId={member.id} size="sm" />
+                <RecordPayment memberId={member.id} size="sm" variant="outline" />
+              </>
             )}
           </div>
         )}

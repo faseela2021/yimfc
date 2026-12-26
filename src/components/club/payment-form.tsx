@@ -3,16 +3,25 @@ import { ClubAction, FormOutcome } from "./club-action";
 import { memberOptions, SelectField, TextField } from "./fields";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { useClub } from "@/hooks/use-club";
-import { recordPayment } from "@/lib/club-actions";
-import { memberCharges, type ClubData } from "@/lib/club-data";
+import { chargeMonthlyFee, markPaymentPaid, recordPayment } from "@/lib/club-actions";
+import {
+  findMember,
+  memberCharges,
+  monthLabel,
+  recentMonths,
+  type ClubData,
+} from "@/lib/club-data";
 import {
   chargeBalances,
   FEE_TYPES,
+  howToCharge,
+  MONTHLY_FEE,
   PAYMENT_METHODS,
   paymentError,
   sar,
   totalOutstanding,
   type FeeType,
+  type Payment,
   type PaymentStatus,
 } from "@/lib/club-rules";
 
@@ -45,6 +54,81 @@ export function RecordPayment({
   );
 }
 
+/** For members who joined after the 1st, and for months from before the club used the app. */
+export function ChargeMonthlyFee({
+  memberId,
+  size,
+}: {
+  memberId?: string;
+  size?: ButtonProps["size"];
+}) {
+  const club = useClub();
+  const members = club.members.filter((member) => member.status !== "rejected");
+  return (
+    <ClubAction
+      label="Charge monthly fee"
+      title="Charge a monthly fee"
+      description="Fees are charged automatically on the 1st to members who have joined by then. Use this for anyone who joined later in a month, or for earlier months."
+      saveLabel="Charge fee"
+      savedMessage="Monthly fee charged."
+      onSave={chargeMonthlyFee}
+      variant="outline"
+      size={size}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SelectField
+          label="Member"
+          name="member_id"
+          defaultValue={memberId ?? ""}
+          options={[
+            { value: "", label: "Everyone who had joined by then" },
+            ...memberOptions(members),
+          ]}
+        />
+        <SelectField
+          label="Month"
+          name="month"
+          options={recentMonths(club.today, 24).map((month) => ({
+            value: month,
+            label: monthLabel(month),
+          }))}
+        />
+      </div>
+      <FormOutcome>
+        Charges {sar(MONTHLY_FEE)} each. Anyone already charged for that month is skipped.
+      </FormOutcome>
+    </ClubAction>
+  );
+}
+
+export function MarkPaid({ payment }: { payment: Payment }) {
+  const club = useClub();
+  const name = findMember(club, payment.memberId)?.name ?? "This member";
+  const owed = totalOutstanding(
+    memberCharges(club, payment.memberId).filter((charge) => charge.type === payment.type),
+  );
+  return (
+    <ClubAction
+      label="Mark paid"
+      title="Mark this payment as paid?"
+      description={`${sar(payment.amount)} from ${name} clears their oldest unpaid ${payment.type}.`}
+      saveLabel="Mark paid"
+      savedMessage="Payment marked as paid."
+      onSave={() => markPaymentPaid(payment.id)}
+      size="sm"
+      variant="outline"
+    >
+      <FormOutcome
+        error={
+          payment.amount > owed
+            ? `${name} owes ${sar(owed)} in ${payment.type}s, less than this payment. ${howToCharge(payment.type)}`
+            : null
+        }
+      />
+    </ClubAction>
+  );
+}
+
 export function PaymentForm({
   initialMemberId,
   initialType,
@@ -62,7 +146,9 @@ export function PaymentForm({
   const owed = memberCharges(club, memberId).filter((charge) => charge.type === type);
   const outstanding = totalOutstanding(owed);
   const value = Number(amount);
-  const error = amount === "" ? null : paymentError(value, status, outstanding);
+  const problem = amount === "" ? null : paymentError(value, status, outstanding);
+  const error =
+    problem && value > 0 && outstanding === 0 ? `${problem} ${howToCharge(type)}` : problem;
   // Applies only this payment, to what is still owed on each charge.
   const after = chargeBalances(
     owed.map((charge) => ({ ...charge, amount: charge.outstanding })),
@@ -143,9 +229,9 @@ export function PaymentForm({
       </div>
       <FormOutcome error={error}>
         {amount === "" ? (
-          `${sar(outstanding)} outstanding for this fee type.`
+          `${sar(outstanding)} outstanding for this fee type.${outstanding === 0 ? ` ${howToCharge(type)}` : ""}`
         ) : status !== "paid" ? (
-          "The balance stays the same until this payment is marked paid."
+          `The balance stays the same until this payment is marked paid.${value > outstanding ? ` That needs a fee to clear. ${howToCharge(type)}` : ""}`
         ) : (
           <>
             {cleared.map((charge) => (
