@@ -44,14 +44,11 @@ describe("Member registration", () => {
     expect(parsed).not.toHaveProperty("status");
     expect(parsed).not.toHaveProperty("role");
   });
-  it("only calls a member ready once approved and paid", () => {
+  it("only calls a member ready once approved", () => {
     expect(membershipState(null)).toBe("missing");
-    expect(membershipState({ status: "pending", registration_paid: true })).toBe("pending");
-    expect(membershipState({ status: "rejected", registration_paid: true })).toBe("rejected");
-    expect(membershipState({ status: "approved", registration_paid: false })).toBe(
-      "awaiting-payment",
-    );
-    expect(membershipState({ status: "approved", registration_paid: true })).toBe("ready");
+    expect(membershipState({ status: "pending" })).toBe("pending");
+    expect(membershipState({ status: "rejected" })).toBe("rejected");
+    expect(membershipState({ status: "approved" })).toBe("ready");
   });
   it("explains known sign-in errors and hides unknown ones", () => {
     expect(authErrorMessage({ code: "email_not_confirmed" })).toContain("Confirm your email");

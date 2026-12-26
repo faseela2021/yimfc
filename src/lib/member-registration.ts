@@ -74,11 +74,8 @@ export function authErrorMessage(error: { code?: string | undefined }) {
   return AUTH_ERRORS[error.code ?? ""] ?? "Something went wrong. Please try again in a moment.";
 }
 
-export type MembershipState = "missing" | "pending" | "awaiting-payment" | "ready" | "rejected";
-export function membershipState(
-  member: { status: MemberStatus; registration_paid: boolean } | null,
-): MembershipState {
+export type MembershipState = "missing" | "pending" | "ready" | "rejected";
+export function membershipState(member: { status: MemberStatus } | null): MembershipState {
   if (!member) return "missing";
-  if (member.status !== "approved") return member.status;
-  return member.registration_paid ? "ready" : "awaiting-payment";
+  return member.status === "approved" ? "ready" : member.status;
 }

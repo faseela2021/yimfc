@@ -61,6 +61,13 @@ describe("Payments and balances", () => {
       5, 10, 15,
     ]);
   });
+  it("shows the removed membership fee only while there are records of it", () => {
+    const old: Charge = { ...month("2026-09-01"), type: "Membership Fee" };
+    const types = (list: Charge[]) =>
+      feeSummary(chargeBalances(list, [], today)).map((r) => r.type);
+    expect(types(charges)).toEqual(["Monthly Fee", "Friday Match Fee", "Tournament Fee"]);
+    expect(types([...charges, old])).toContain("Membership Fee");
+  });
   it("refuses a paid amount above the balance", () => {
     expect(paymentError(6, "paid", 5)).toMatch(/exceeds/);
     expect(paymentError(6, "pending", 5)).toBeNull();

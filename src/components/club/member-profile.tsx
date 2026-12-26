@@ -3,6 +3,7 @@ import { Activity, CalendarCheck, Package, Wallet } from "lucide-react";
 import { DataTable, PanelHeader } from "./fields";
 import { EditMember, EditNotes, MemberReviewActions } from "./member-actions";
 import { ChargeMonthlyFee, RecordPayment } from "./payment-form";
+import { ThulliHeading } from "./thulli";
 import { StatCard, StatusBadge } from "./workspace";
 import { useClub } from "@/hooks/use-club";
 import {
@@ -35,6 +36,7 @@ export function MemberProfile({
   const charges = memberCharges(club, member.id).sort((a, b) => b.date.localeCompare(a.date));
   const payments = club.payments.filter((payment) => payment.memberId === member.id);
   const contributions = club.contributions.filter((item) => item.memberId === member.id);
+  const thulli = club.thulli.filter((row) => row.memberId === member.id);
   const playable = isEligible(member);
   const sessions = club.sessions.filter(
     (session) => session.status === "completed" && session.recorded.includes(member.id),
@@ -58,7 +60,6 @@ export function MemberProfile({
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Joined {shortDate(member.joined)}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Registration payment {member.registrationPaid ? "confirmed" : "not confirmed"} ·{" "}
             {playable ? "Can play" : "Cannot play yet"}
           </p>
         </div>
@@ -225,6 +226,20 @@ export function MemberProfile({
             ))}
           </DataTable>
         </Panel>
+        <Panel title={<ThulliHeading />}>
+          <DataTable
+            empty={thulli.length === 0 && "No Thulli contributions recorded."}
+            columns={[{ label: "Date" }, { label: "Method" }, { label: "Amount" }]}
+          >
+            {thulli.map((row) => (
+              <tr key={row.id}>
+                <td>{shortDate(row.date)}</td>
+                <td>{row.method}</td>
+                <td className="whitespace-nowrap font-semibold">{sar(row.amount)}</td>
+              </tr>
+            ))}
+          </DataTable>
+        </Panel>
       </div>
 
       {isAdmin && (
@@ -243,7 +258,7 @@ export function MemberProfile({
   );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <div className="panel overflow-hidden">
       <PanelHeader title={title} />

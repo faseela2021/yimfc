@@ -128,7 +128,7 @@ export function PanelHeader({
   detail,
   action,
 }: {
-  title: string;
+  title: ReactNode;
   detail?: string;
   action?: ReactNode;
 }) {

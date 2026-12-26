@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ClubAction, FormOutcome } from "./club-action";
 import { memberOptions, SelectField, TextField } from "./fields";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -15,7 +16,6 @@ import {
   chargeBalances,
   FEE_TYPES,
   howToCharge,
-  MONTHLY_FEE,
   PAYMENT_METHODS,
   paymentError,
   sar,
@@ -24,6 +24,7 @@ import {
   type Payment,
   type PaymentStatus,
 } from "@/lib/club-rules";
+import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export function RecordPayment({
   memberId,
@@ -63,6 +64,7 @@ export function ChargeMonthlyFee({
   size?: ButtonProps["size"];
 }) {
   const club = useClub();
+  const { data: settings } = useSuspenseQuery(clubSettingsQuery());
   const members = club.members.filter((member) => member.status !== "rejected");
   return (
     <ClubAction
@@ -94,8 +96,14 @@ export function ChargeMonthlyFee({
           }))}
         />
       </div>
-      <FormOutcome>
-        Charges {sar(MONTHLY_FEE)} each. Anyone already charged for that month is skipped.
+      <FormOutcome
+        error={
+          settings.monthly_fee > 0
+            ? null
+            : "The monthly fee is SAR 0. Set it in Club settings first."
+        }
+      >
+        Charges {sar(settings.monthly_fee)} each. Anyone already charged for that month is skipped.
       </FormOutcome>
     </ClubAction>
   );
