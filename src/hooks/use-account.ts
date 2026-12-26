@@ -2,22 +2,6 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import type { MemberStatus } from "@/lib/club-rules";
-
-// Declared here because the generated database types don't have the newer columns until Lovable
-// applies the sign-up database step and regenerates them.
-type MyMember = {
-  id: string;
-  full_name: string;
-  phone: string;
-  date_of_birth: string | null;
-  profession: string;
-  native_place: string;
-  local_address: string;
-  status: MemberStatus;
-  registration_paid: boolean;
-  joined_at: string;
-};
 
 // Kept between pages, so moving around the club doesn't restore the session again each time.
 // Only set in the browser: the server never runs effects.
@@ -51,8 +35,7 @@ export function useMyMembership(userId: string | undefined) {
             "id,full_name,phone,date_of_birth,profession,native_place,local_address,status,registration_paid,joined_at",
           )
           .eq("user_id", userId!)
-          .maybeSingle()
-          .overrideTypes<MyMember, { merge: false }>(),
+          .maybeSingle(),
         supabase
           .from("user_roles")
           .select("role")

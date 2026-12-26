@@ -8,6 +8,13 @@
       "when": 1798215858522,
       "tag": "0000_club_management_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798261892836,
+      "tag": "0001_member_registration_details",
+      "breakpoints": true
     }
   ]
 }
