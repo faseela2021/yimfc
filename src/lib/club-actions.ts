@@ -130,6 +130,16 @@ export async function recordPayment(form: FormData) {
     }),
   );
 }
+/** Charges one member, or everyone who had joined by then when no member is chosen. */
+export async function chargeMonthlyFee(form: FormData) {
+  const memberId = text(form, "member_id");
+  await run(
+    db.rpc("charge_monthly_fee", {
+      _month: required(form, "month", "a month"),
+      ...(memberId ? { _member_id: memberId } : {}),
+    }),
+  );
+}
 export async function markPaymentPaid(paymentId: string) {
   await run(db.rpc("mark_payment_paid", { _payment_id: paymentId }));
 }

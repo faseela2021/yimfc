@@ -152,6 +152,13 @@ export function addDays(date: string, days: number) {
   next.setUTCDate(next.getUTCDate() + days);
   return next.toISOString().slice(0, 10);
 }
+/** The first day of this month and of the months before it, newest first. */
+export function recentMonths(today: string, count: number) {
+  const [year = 0, month = 1] = today.split("-").map(Number);
+  return Array.from({ length: count }, (_, back) =>
+    new Date(Date.UTC(year, month - 1 - back, 1)).toISOString().slice(0, 10),
+  );
+}
 /** Today's date where the club plays, whatever the browser's own time zone. */
 export function clubToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {

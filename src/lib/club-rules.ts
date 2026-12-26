@@ -113,6 +113,14 @@ export function paymentError(amount: number, status: PaymentStatus, outstanding:
   return null;
 }
 
+/** What to do when a payment has no fee to clear: how a fee of this type gets charged. */
+export function howToCharge(type: FeeType) {
+  if (type === "Monthly Fee") return "Use “Charge monthly fee” first.";
+  if (type === "Membership Fee")
+    return "Use “Confirm fee” on the member instead, which charges and records it together.";
+  return "It is charged when an admin confirms the member in the squad.";
+}
+
 export function squadError(confirmed: number, cap: number) {
   return confirmed > cap ? "Squad limit reached. Remove a confirmed player first." : null;
 }

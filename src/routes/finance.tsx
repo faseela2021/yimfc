@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ClubAction } from "@/components/club/club-action";
 import { ClubGate } from "@/components/club/club-gate";
 import {
   DataTable,
@@ -10,12 +9,11 @@ import {
   TextField,
 } from "@/components/club/fields";
 import { MemberLink } from "@/components/club/member-link";
-import { RecordPayment } from "@/components/club/payment-form";
+import { ChargeMonthlyFee, MarkPaid, RecordPayment } from "@/components/club/payment-form";
 import { StatusBadge, Workspace } from "@/components/club/workspace";
 import { Button } from "@/components/ui/button";
 import { useClub } from "@/hooks/use-club";
-import { markPaymentPaid } from "@/lib/club-actions";
-import { findMember, memberCharges, monthLabel, shortDate } from "@/lib/club-data";
+import { memberCharges, monthLabel, shortDate } from "@/lib/club-data";
 import { FEE_TYPES, feeSummary, meta, MONTHLY_FEE, monthlyCarryover, sar } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
@@ -65,7 +63,12 @@ function FinancePage() {
     <Workspace
       title="Finance"
       subtitle="What the club has charged, what has been paid and what is still owed."
-      action={<RecordPayment />}
+      action={
+        <div className="flex flex-wrap gap-2">
+          <ChargeMonthlyFee />
+          <RecordPayment />
+        </div>
+      }
     >
       <div className="panel mb-6 p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -241,18 +244,7 @@ function FinancePage() {
                   <td>
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={payment.status} />
-                      {payment.status !== "paid" && (
-                        <ClubAction
-                          label="Mark paid"
-                          title="Mark this payment as paid?"
-                          description={`${sar(payment.amount)} from ${findMember(club, payment.memberId)?.name ?? "Member"} clears their oldest unpaid ${payment.type}.`}
-                          saveLabel="Mark paid"
-                          savedMessage="Payment marked as paid."
-                          onSave={() => markPaymentPaid(payment.id)}
-                          size="sm"
-                          variant="outline"
-                        />
-                      )}
+                      {payment.status !== "paid" && <MarkPaid payment={payment} />}
                     </div>
                   </td>
                 </tr>

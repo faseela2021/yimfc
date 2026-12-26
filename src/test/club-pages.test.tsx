@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { fireEvent, render as renderPlain, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -6,9 +6,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AdminForm, MemberDetailsFields } from "@/components/club/member-actions";
 import { SquadForm } from "@/components/club/match-forms";
-import { PaymentForm } from "@/components/club/payment-form";
+import { MarkPaid, PaymentForm } from "@/components/club/payment-form";
 import { SessionForm } from "@/components/club/session-forms";
 import { ClubContext } from "@/hooks/use-club";
+import { recentMonths, type ClubData } from "@/lib/club-data";
 import { previewClub, previewFixtures, previewMembers } from "@/lib/club-preview";
 import { ADMIN_LIMIT_ERROR } from "@/lib/club-rules";
 import { routeTree } from "@/routeTree.gen";
@@ -36,6 +37,10 @@ describe("Club pages", () => {
 });
 
 describe("Club forms", () => {
+  it("lists months back across a new year", () => {
+    expect(recentMonths("2027-01-31", 3)).toEqual(["2027-01-01", "2026-12-01", "2026-11-01"]);
+  });
+
   it("shows what a partial payment clears", () => {
     render(<PaymentForm initialMemberId="arjun" initialType="Monthly Fee" />);
     fireEvent.change(screen.getByLabelText("Amount (SAR)"), { target: { value: "7" } });
@@ -44,6 +49,21 @@ describe("Club forms", () => {
     expect(screen.getByText("SAR 8 left to pay")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Amount (SAR)"), { target: { value: "16" } });
     expect(screen.getByRole("alert")).toHaveTextContent("exceeds the outstanding balance");
+  });
+
+  it("explains why a payment can't be marked paid when no fee was charged", () => {
+    const club: ClubData = { ...previewClub, mode: "live", charges: [] };
+    const payment = { ...previewClub.payments[0]!, type: "Monthly Fee" as const, amount: 5 };
+    renderPlain(
+      <QueryClientProvider client={new QueryClient()}>
+        <ClubContext value={club}>
+          <MarkPaid payment={payment} />
+        </ClubContext>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mark paid" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Use “Charge monthly fee” first.");
+    expect(screen.getByRole("button", { name: "Mark paid" })).toBeDisabled();
   });
 
   it("asks for the member details the club stores, without a position", () => {
