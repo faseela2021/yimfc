@@ -2,7 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { previewMembers, type PreviewMember } from "@/lib/club-preview";
+import type { ClubMember } from "@/lib/club-data";
 import { cn } from "@/lib/utils";
 
 const selectClass =
@@ -56,20 +56,24 @@ export function SelectField({
   );
 }
 
-export function memberOptions(members: PreviewMember[] = previewMembers) {
+export function memberOptions(members: ClubMember[]) {
   return members.map((member) => ({ value: member.id, label: member.name }));
 }
 
 export function CheckField({
   label,
   detail,
+  name,
+  value = "on",
   checked,
   onCheckedChange,
 }: {
   label: ReactNode;
   detail?: ReactNode;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
+  name: string;
+  value?: string;
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
 }) {
   const id = useId();
   return (
@@ -77,29 +81,15 @@ export function CheckField({
       <Checkbox
         id={id}
         className="mt-0.5"
-        checked={checked}
-        onCheckedChange={(value) => onCheckedChange(value === true)}
+        name={name}
+        value={value}
+        {...(checked === undefined ? {} : { checked })}
+        onCheckedChange={(next) => onCheckedChange?.(next === true)}
       />
       <Label htmlFor={id} className="flex-1 text-xs leading-5">
         {label}
         {detail && <span className="block font-normal text-muted-foreground">{detail}</span>}
       </Label>
-    </div>
-  );
-}
-
-/** Shows what is wrong with a form or, when nothing is, what saving it would do. */
-export function FormOutcome({ error, children }: { error?: string | null; children?: ReactNode }) {
-  if (!error && !children) return null;
-  return (
-    <div
-      role={error ? "alert" : "status"}
-      className={cn(
-        "rounded-lg px-3 py-2.5 text-xs leading-5",
-        error ? "bg-danger-soft text-destructive" : "bg-secondary text-primary",
-      )}
-    >
-      {error ?? children}
     </div>
   );
 }

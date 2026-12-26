@@ -3,13 +3,20 @@ import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+// Kept between pages, so moving around the club doesn't restore the session again each time.
+// Only set in the browser: the server never runs effects.
+let lastSession: Session | null | undefined;
+
 /** The browser's session: undefined while it is being restored, null when signed out. */
 export function useSession() {
-  const [session, setSession] = useState<Session | null>();
+  const [session, setSession] = useState(lastSession);
   useEffect(() => {
     // Fires once with the restored session, then on every sign-in and sign-out. Do not call
     // supabase inside this callback: the client holds a lock while it runs.
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      lastSession = next;
+      setSession(next);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   return session;

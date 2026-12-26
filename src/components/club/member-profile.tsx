@@ -4,19 +4,20 @@ import { DataTable, PanelHeader } from "./fields";
 import { EditMember, EditNotes, MemberReviewActions } from "./member-actions";
 import { RecordPayment } from "./payment-form";
 import { StatCard, StatusBadge } from "./workspace";
+import { useClub } from "@/hooks/use-club";
 import {
+  ATTENDANCE_DAYS,
+  dayName,
+  initials,
+  isEligible,
   memberBalance,
   memberCharges,
   monthLabel,
-  previewContributions,
-  previewNotes,
-  previewPayments,
-  previewSessions,
+  rateLabel,
   shortDate,
-  dayName,
-  type PreviewMember,
-} from "@/lib/club-preview";
-import { canPlay, monthlyCarryover, sar, timeLabel } from "@/lib/club-rules";
+  type ClubMember,
+} from "@/lib/club-data";
+import { monthlyCarryover, sar, timeLabel } from "@/lib/club-rules";
 
 /**
  * One member's full record. Admins also get the review actions, payment recording and notes;
@@ -26,23 +27,24 @@ export function MemberProfile({
   member,
   viewer,
 }: {
-  member: PreviewMember;
+  member: ClubMember;
   viewer: "admin" | "member";
 }) {
+  const club = useClub();
   const isAdmin = viewer === "admin";
-  const charges = memberCharges(member.id).sort((a, b) => b.date.localeCompare(a.date));
-  const payments = previewPayments.filter((payment) => payment.memberId === member.id);
-  const contributions = previewContributions.filter((item) => item.memberId === member.id);
-  const playable = canPlay({ status: member.status, registration_paid: member.registrationPaid });
-  const sessions = playable
-    ? previewSessions.filter((session) => session.status === "completed")
-    : [];
+  const charges = memberCharges(club, member.id).sort((a, b) => b.date.localeCompare(a.date));
+  const payments = club.payments.filter((payment) => payment.memberId === member.id);
+  const contributions = club.contributions.filter((item) => item.memberId === member.id);
+  const playable = isEligible(member);
+  const sessions = club.sessions.filter(
+    (session) => session.status === "completed" && session.recorded.includes(member.id),
+  );
   const carryover = monthlyCarryover(charges);
   return (
     <div className="space-y-6">
       <div className="panel flex flex-wrap items-center gap-5 p-6">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-lg font-extrabold text-primary">
-          {member.initials}
+          {initials(member.name)}
         </span>
         <div className="min-w-[200px] flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -54,7 +56,7 @@ export function MemberProfile({
               </span>
             )}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">Joined {member.joined}</p>
+          <p className="mt-2 text-xs text-muted-foreground">Joined {shortDate(member.joined)}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Registration payment {member.registrationPaid ? "confirmed" : "not confirmed"} ·{" "}
             {playable ? "Can play" : "Cannot play yet"}
@@ -75,14 +77,14 @@ export function MemberProfile({
         <dl className="grid gap-5 p-5 text-xs sm:grid-cols-2 xl:grid-cols-5">
           {[
             ["Phone", member.phone],
-            ["Date of birth", shortDate(member.dateOfBirth)],
+            ["Date of birth", member.dateOfBirth && shortDate(member.dateOfBirth)],
             ["Profession", member.profession],
             ["Native place", member.nativePlace],
             ["Local address", member.localAddress],
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-[11px] text-muted-foreground">{label}</dt>
-              <dd className="mt-1 font-medium">{value}</dd>
+              <dd className="mt-1 break-words font-medium">{value || "Not given"}</dd>
             </div>
           ))}
         </dl>
@@ -91,20 +93,20 @@ export function MemberProfile({
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           label="Outstanding balance"
-          value={sar(memberBalance(member.id))}
+          value={sar(memberBalance(club, member.id))}
           detail="All unpaid fees combined"
           icon={Wallet}
         />
         <StatCard
           label="Attendance rate"
-          value={`${member.attendance}%`}
-          detail="Morning sessions this season"
+          value={rateLabel(member.attendance)}
+          detail={`Morning sessions, last ${ATTENDANCE_DAYS} days`}
           icon={Activity}
         />
         <StatCard
           label="Availability rate"
-          value={`${member.availability}%`}
-          detail="Matches marked available"
+          value={rateLabel(member.availability)}
+          detail="Matches played since joining"
           icon={CalendarCheck}
         />
         <StatCard
@@ -229,8 +231,8 @@ export function MemberProfile({
             detail="Visible to admins only"
             action={<EditNotes member={member} />}
           />
-          <p className="p-5 text-xs leading-6 text-muted-foreground">
-            {previewNotes[member.id] ?? "No notes yet."}
+          <p className="p-5 text-xs leading-6 whitespace-pre-line text-muted-foreground">
+            {club.notes[member.id] || "No notes yet."}
           </p>
         </div>
       )}

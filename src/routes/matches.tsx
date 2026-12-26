@@ -1,37 +1,47 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { ClubGate } from "@/components/club/club-gate";
 import { DataTable, FilterChips } from "@/components/club/fields";
 import {
   AddFixture,
   CancelFixture,
-  confirmedPlayers,
   ConfirmSquad,
   EditFixture,
   MarkAvailability,
-  RecordNoShows,
+  RecordResult,
 } from "@/components/club/match-forms";
 import { MemberLink } from "@/components/club/member-link";
 import { StatusBadge, Workspace } from "@/components/club/workspace";
-import { dayName, previewFixtures, shortDate, type PreviewFixture } from "@/lib/club-preview";
+import { useClub } from "@/hooks/use-club";
+import { confirmedPlayers, dayName, shortDate, type ClubFixture } from "@/lib/club-data";
 import { meta, sar, timeLabel } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/matches")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
   head: () => meta("Matches & tournaments", "Fixtures, availability, squads and match fees."),
-  component: MatchesPage,
+  component: () => (
+    <ClubGate title="Matches & tournaments">
+      <MatchesPage />
+    </ClubGate>
+  ),
 });
 
 function MatchesPage() {
   const { data: settings } = useSuspenseQuery(clubSettingsQuery());
-  const [kind, setKind] = useState<"all" | PreviewFixture["kind"]>("all");
-  const shown = previewFixtures.filter((fixture) => kind === "all" || fixture.kind === kind);
+  const { fixtures, viewer } = useClub();
+  const [kind, setKind] = useState<"all" | ClubFixture["kind"]>("all");
+  const shown = fixtures.filter((fixture) => kind === "all" || fixture.kind === kind);
   return (
     <Workspace
       title="Matches & tournaments"
-      subtitle="Post fixtures, see who can play and confirm the squad."
-      action={<AddFixture bigGround={settings.big_ground} />}
+      subtitle={
+        viewer.isAdmin
+          ? "Post fixtures, see who can play and confirm the squad."
+          : "See what’s coming up and say whether you can play."
+      }
+      action={viewer.isAdmin && <AddFixture bigGround={settings.big_ground} />}
     >
       <FilterChips
         label="Filter by type"
@@ -43,6 +53,9 @@ function MatchesPage() {
           { value: "tournament", label: "Tournaments" },
         ]}
       />
+      {shown.length === 0 && (
+        <p className="panel mt-5 p-6 text-xs text-muted-foreground">No fixtures yet.</p>
+      )}
       <div className="mt-5 grid items-start gap-6 xl:grid-cols-2">
         {shown.map((fixture) => (
           <FixtureCard key={fixture.id} fixture={fixture} />
@@ -52,8 +65,18 @@ function MatchesPage() {
   );
 }
 
-function FixtureCard({ fixture }: { fixture: PreviewFixture }) {
+function FixtureCard({ fixture }: { fixture: ClubFixture }) {
+  const { today, viewer } = useClub();
+  const isAdmin = viewer.isAdmin;
   const confirmed = confirmedPlayers(fixture).length;
+  const available = fixture.players.filter((player) => player.available);
+  // Members can read only their own answer, so squad and availability counts are for admins.
+  const facts = [
+    isAdmin ? ["Squad", `${confirmed} of ${fixture.cap}`] : ["Squad size", fixture.cap],
+    ...(isAdmin ? [["Available", available.length]] : []),
+    ["Player fee", sar(fixture.fee)],
+    ["No-show penalty", sar(fixture.penalty)],
+  ];
   const upcoming = fixture.status === "upcoming";
   return (
     <section className="panel overflow-hidden">
@@ -71,12 +94,7 @@ function FixtureCard({ fixture }: { fixture: PreviewFixture }) {
         </p>
         <p className="mt-1 text-xs text-muted-foreground">{fixture.ground}</p>
         <dl className="mt-5 grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
-          {[
-            ["Squad", `${confirmed} of ${fixture.cap}`],
-            ["Available", fixture.players.length],
-            ["Player fee", sar(fixture.fee)],
-            ["No-show penalty", sar(fixture.penalty)],
-          ].map(([label, value]) => (
+          {facts.map(([label, value]) => (
             <div key={label}>
               <dt className="text-[11px] text-muted-foreground">{label}</dt>
               <dd className="mt-1 text-sm font-bold">{value}</dd>
@@ -85,35 +103,39 @@ function FixtureCard({ fixture }: { fixture: PreviewFixture }) {
         </dl>
         <div className="mt-5 flex flex-wrap gap-2">
           {upcoming && <MarkAvailability fixture={fixture} />}
-          {upcoming && <ConfirmSquad fixture={fixture} />}
-          {confirmed > 0 && <RecordNoShows fixture={fixture} />}
-          {upcoming && <EditFixture fixture={fixture} />}
-          {upcoming && <CancelFixture fixture={fixture} />}
+          {isAdmin && upcoming && <ConfirmSquad fixture={fixture} />}
+          {isAdmin && fixture.status !== "cancelled" && confirmed > 0 && fixture.date <= today && (
+            <RecordResult fixture={fixture} />
+          )}
+          {isAdmin && upcoming && <EditFixture fixture={fixture} />}
+          {isAdmin && upcoming && <CancelFixture fixture={fixture} />}
         </div>
       </div>
-      <div className="border-t">
-        <DataTable
-          empty={fixture.players.length === 0 && "Nobody has marked themselves available yet."}
-          columns={[{ label: "Available players" }, { label: "Squad" }]}
-        >
-          {fixture.players.map((player) => (
-            <tr key={player.memberId}>
-              <td>
-                <MemberLink memberId={player.memberId} />
-              </td>
-              <td>
-                {player.noShow ? (
-                  <StatusBadge status="no-show" />
-                ) : player.confirmed ? (
-                  <StatusBadge status="confirmed" />
-                ) : (
-                  <span className="text-muted-foreground">Not confirmed</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-      </div>
+      {isAdmin && (
+        <div className="border-t">
+          <DataTable
+            empty={available.length === 0 && "Nobody has marked themselves available yet."}
+            columns={[{ label: "Available players" }, { label: "Squad" }]}
+          >
+            {available.map((player) => (
+              <tr key={player.memberId}>
+                <td>
+                  <MemberLink memberId={player.memberId} />
+                </td>
+                <td>
+                  {player.noShow ? (
+                    <StatusBadge status="no-show" />
+                  ) : player.confirmed ? (
+                    <StatusBadge status="confirmed" />
+                  ) : (
+                    <span className="text-muted-foreground">Not confirmed</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        </div>
+      )}
     </section>
   );
 }
