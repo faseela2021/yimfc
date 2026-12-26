@@ -1,18 +1,17 @@
 export const DEFAULT_CLUB_NAME = 'Youth India FC-Malaz';
 export const ADMIN_LIMIT_ERROR = 'Admin limit reached. Maximum 3 admins. Remove an existing admin first.';
-export const FEE_TYPES = ['Membership Fee', 'Monthly Fee', 'Friday Match Fee', 'Tournament Fee'] as const;
-export type FeeType = typeof FEE_TYPES[number];
+export const FEE_TYPES = ['Monthly Fee', 'Friday Match Fee', 'Tournament Fee'] as const;
+/** No longer charged. Records from before it was removed still show. */
+export const REMOVED_FEE_TYPE = 'Membership Fee';
+export type FeeType = typeof FEE_TYPES[number] | typeof REMOVED_FEE_TYPE;
 export type MemberStatus = 'pending' | 'approved' | 'rejected';
-export function canPlay(member: { status: MemberStatus; registration_paid: boolean }) {
-  return member.status === 'approved' && member.registration_paid;
+export function canPlay(member: { status: MemberStatus }) {
+  return member.status === 'approved';
 }
 export function promotionError(status: MemberStatus, adminCount: number) {
   if (status === 'rejected') return 'Rejected members cannot be made admin.';
   if (adminCount >= 3) return ADMIN_LIMIT_ERROR;
   return null;
-}
-export function monthlyOutstanding(months: number, paid: number) {
-  return Math.max(0, months * 5 - paid);
 }
 export function availabilityRate(available: number, total: number) {
   return total === 0 ? 0 : Math.round(available / total * 100);
@@ -24,7 +23,6 @@ export function meta(title: string, description: string) {
   return { meta: [{ title: `${title} · Youth India FC-Malaz` }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] };
 }
 
-export const MONTHLY_FEE = 5;
 export const ADMIN_LIMIT = 3;
 export const PAYMENT_METHODS = ["Cash", "Bank transfer", "Other"] as const;
 export const CONTRIBUTION_ITEMS = ["Footballs", "Bibs", "Cones", "First-aid", "Jerseys"] as const;
@@ -81,12 +79,18 @@ export function chargeBalances(
     });
 }
 
+/** The fees the club charges, plus the removed one when there are still records of it. */
+export function feeTypesIn(records: { type: FeeType }[]): FeeType[] {
+  const removed = records.some((record) => record.type === REMOVED_FEE_TYPE);
+  return removed ? [...FEE_TYPES, REMOVED_FEE_TYPE] : [...FEE_TYPES];
+}
+
 export function totalOutstanding(charges: ChargeBalance[]) {
   return roundMoney(charges.reduce((sum, charge) => sum + charge.outstanding, 0));
 }
 
 export function feeSummary(charges: ChargeBalance[]) {
-  return FEE_TYPES.map((type) => {
+  return feeTypesIn(charges).map((type) => {
     const ofType = charges.filter((charge) => charge.type === type);
     const charged = roundMoney(ofType.reduce((sum, charge) => sum + charge.amount, 0));
     const outstanding = totalOutstanding(ofType);
@@ -116,9 +120,12 @@ export function paymentError(amount: number, status: PaymentStatus, outstanding:
 /** What to do when a payment has no fee to clear: how a fee of this type gets charged. */
 export function howToCharge(type: FeeType) {
   if (type === "Monthly Fee") return "Use “Charge monthly fee” first.";
-  if (type === "Membership Fee")
-    return "Use “Confirm fee” on the member instead, which charges and records it together.";
+  if (type === REMOVED_FEE_TYPE) return "The club no longer charges this fee.";
   return "It is charged when an admin confirms the member in the squad.";
+}
+
+export function thulliError(amount: number) {
+  return amount > 0 ? null : "The amount must be greater than zero.";
 }
 
 export function squadError(confirmed: number, cap: number) {

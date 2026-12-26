@@ -1,7 +1,13 @@
 import type { Database } from "@/integrations/supabase/types";
 import { confirmedPlayers, type ClubFixture, type ClubMember, type ClubSession } from "./club-data";
 import { db } from "./club-db";
-import { contributionError, fixtureCapError, sessionTimeError, squadError } from "./club-rules";
+import {
+  contributionError,
+  fixtureCapError,
+  sessionTimeError,
+  squadError,
+  thulliError,
+} from "./club-rules";
 
 type Enums = Database["public"]["Enums"];
 type Result = { data?: unknown; error: { message: string; code?: string } | null };
@@ -84,15 +90,6 @@ export async function editMember(memberId: string, form: FormData) {
 export async function setMemberStatus(memberId: string, status: Enums["member_status"]) {
   await change(db.from("members").update({ status }).eq("id", memberId).select("id"));
 }
-export async function confirmRegistration(memberId: string, form: FormData) {
-  await run(
-    db.rpc("confirm_registration_payment", {
-      _member_id: memberId,
-      _date: required(form, "date", "a payment date"),
-      _method: required(form, "method", "a payment method"),
-    }),
-  );
-}
 export async function linkAccount(registrationId: string, form: FormData) {
   await run(
     db.rpc("link_member_account", {
@@ -142,6 +139,26 @@ export async function chargeMonthlyFee(form: FormData) {
 }
 export async function markPaymentPaid(paymentId: string) {
   await run(db.rpc("mark_payment_paid", { _payment_id: paymentId }));
+}
+
+// Thulli
+
+export async function saveThulli(form: FormData, thulliId?: string) {
+  const amount = money(form, "amount", "an amount");
+  refuse(thulliError(amount));
+  const row = {
+    member_id: required(form, "member_id", "a member"),
+    amount,
+    contribution_date: required(form, "date", "a date"),
+    method: required(form, "method", "a payment method"),
+    notes: text(form, "notes"),
+  };
+  if (thulliId)
+    await change(db.from("thulli_contributions").update(row).eq("id", thulliId).select("id"));
+  else await run(db.from("thulli_contributions").insert(row));
+}
+export async function deleteThulli(thulliId: string) {
+  await change(db.from("thulli_contributions").delete().eq("id", thulliId).select("id"));
 }
 
 // Morning sessions
@@ -336,7 +353,9 @@ export async function saveSettings(form: FormData) {
         club_name: required(form, "club_name", "a club name"),
         home_ground: required(form, "home_ground", "a home ground"),
         big_ground: required(form, "big_ground", "a big ground"),
-        registration_fee: money(form, "registration_fee", "a registration fee"),
+        monthly_fee: money(form, "monthly_fee", "a monthly fee"),
+        friday_match_fee: money(form, "friday_match_fee", "a Friday match fee"),
+        tournament_fee: money(form, "tournament_fee", "a tournament fee"),
         session_start: start,
         session_end: end,
         auto_sessions: form.has("auto_sessions"),

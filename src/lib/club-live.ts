@@ -46,13 +46,14 @@ export async function loadClub(userId: string): Promise<ClubData> {
     charges,
     payments,
     contributions,
+    thulli,
     notes,
   ] = await Promise.all([
     readAll((from, to) =>
       db
         .from("members")
         .select(
-          "id,user_id,full_name,phone,date_of_birth,profession,native_place,local_address,status,registration_paid,joined_at",
+          "id,user_id,full_name,phone,date_of_birth,profession,native_place,local_address,status,joined_at",
           counted,
         )
         .order("full_name")
@@ -131,6 +132,14 @@ export async function loadClub(userId: string): Promise<ClubData> {
         .range(from, to),
     ),
     readAll((from, to) =>
+      db
+        .from("thulli_contributions")
+        .select("*", counted)
+        .order("contribution_date", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
+    readAll((from, to) =>
       db.from("member_notes").select("*", counted).order("member_id").range(from, to),
     ),
   ]);
@@ -188,7 +197,6 @@ export async function loadClub(userId: string): Promise<ClubData> {
       nativePlace: row.native_place,
       localAddress: row.local_address,
       status: row.status,
-      registrationPaid: row.registration_paid,
       joined: row.joined_at,
       isAdmin: row.user_id !== null && adminIds.has(row.user_id),
       attendance: attendanceRate(clubSessions, row.id),
@@ -224,6 +232,14 @@ export async function loadClub(userId: string): Promise<ClubData> {
       quantity: row.quantity,
       value: row.value,
       date: row.contribution_date,
+    })),
+    thulli: thulli.map((row) => ({
+      id: row.id,
+      memberId: row.member_id,
+      amount: row.amount,
+      date: row.contribution_date,
+      method: row.method,
+      notes: row.notes,
     })),
     notes: Object.fromEntries(notes.map((row) => [row.member_id, row.notes])),
   };
