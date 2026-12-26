@@ -1,7 +1,7 @@
 # Club management
 
 - [ ] Database schema, row-level access rules, race-safe admin/squad limits, payment allocation and automatic jobs.
-- [ ] Authentication and user profiles — waiting for confirmation about stored profile data before writing authentication code.
+- [ ] Sign-in and registration — screens built; storing name, phone, date of birth, profession, native place and local address; waits on the first admin being set up in the live app.
 - [ ] Public landing page and mobile-first club screens.
 - [ ] Connect authenticated screens and verify member/admin permissions — waits on sign-in confirmation.
 - [ ] Check business rules, screens, and build; commit changes.

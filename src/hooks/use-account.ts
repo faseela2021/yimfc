@@ -1,0 +1,44 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+
+/** The browser's session: undefined while it is being restored, null when signed out. */
+export function useSession() {
+  const [session, setSession] = useState<Session | null>();
+  useEffect(() => {
+    // Fires once with the restored session, then on every sign-in and sign-out. Do not call
+    // supabase inside this callback: the client holds a lock while it runs.
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return session;
+}
+
+/** The signed-in person's own member record and role. Row-level security is the real boundary. */
+export function useMyMembership(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["my-membership", userId],
+    enabled: userId !== undefined,
+    queryFn: async () => {
+      const [member, admin] = await Promise.all([
+        supabase
+          .from("members")
+          .select(
+            "id,full_name,phone,date_of_birth,profession,native_place,local_address,status,registration_paid,joined_at",
+          )
+          .eq("user_id", userId!)
+          .maybeSingle(),
+        supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userId!)
+          .eq("role", "admin")
+          .maybeSingle(),
+      ]);
+      if (member.error) throw member.error;
+      if (admin.error) throw admin.error;
+      return { member: member.data, isAdmin: admin.data !== null };
+    },
+  });
+}
