@@ -41,7 +41,14 @@ function MatchesPage() {
           ? "Post fixtures, see who can play and confirm the squad."
           : "See what’s coming up and say whether you can play."
       }
-      action={viewer.isAdmin && <AddFixture bigGround={settings.big_ground} />}
+      action={
+        viewer.isAdmin && (
+          <AddFixture
+            bigGround={settings.big_ground}
+            fees={{ friday: settings.friday_match_fee, tournament: settings.tournament_fee }}
+          />
+        )
+      }
     >
       <FilterChips
         label="Filter by type"

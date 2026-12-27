@@ -13,7 +13,7 @@ import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/members/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
-  head: () => meta("Members", "The club roster, approvals, registration payments and admins."),
+  head: () => meta("Members", "The club roster, approvals and admins."),
   component: () => (
     <ClubGate title="Members" adminOnly>
       <MembersPage />
@@ -36,7 +36,7 @@ function MembersPage() {
   return (
     <Workspace
       title="Members"
-      subtitle={`Approve new players, confirm registration payments and manage admins (${admins} of ${ADMIN_LIMIT}).`}
+      subtitle={`Approve new players and manage admins (${admins} of ${ADMIN_LIMIT}).`}
       action={
         <div className="flex flex-wrap gap-2">
           <ManageAdmins />
@@ -74,7 +74,6 @@ function MembersPage() {
           columns={[
             { label: "Member" },
             { label: "Status" },
-            { label: "Registration", className: "hidden sm:table-cell" },
             { label: "Attendance", className: "hidden md:table-cell" },
             { label: "Balance", className: "hidden sm:table-cell" },
             { label: "Actions" },
@@ -91,9 +90,6 @@ function MembersPage() {
               <td>
                 <StatusBadge status={member.status} />
               </td>
-              <td className="hidden sm:table-cell">
-                {member.registrationPaid ? "Paid" : "Not paid"}
-              </td>
               <td className="hidden md:table-cell">{rateLabel(member.attendance)}</td>
               <td className="hidden whitespace-nowrap font-semibold sm:table-cell">
                 {sar(memberBalance(club, member.id))}
@@ -108,7 +104,7 @@ function MembersPage() {
         </DataTable>
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        Members can play once they are approved and their registration payment is confirmed.
+        Members can play as soon as they are approved.
       </p>
     </Workspace>
   );

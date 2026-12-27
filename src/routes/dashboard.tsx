@@ -279,7 +279,7 @@ function Approvals() {
           <div>
             <MemberLink memberId={member.id} />
             <p className="ml-[42px] mt-1 text-[10px] text-muted-foreground">
-              Payment {member.registrationPaid ? "confirmed" : "pending"}
+              Joined {shortDate(member.joined)}
             </p>
           </div>
           <Link
@@ -293,7 +293,7 @@ function Approvals() {
       ))}
       <p className="mt-5 flex items-start gap-2 text-[10px] leading-5 text-muted-foreground">
         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-        Members can play once approved and registration payment is confirmed.
+        Members can play as soon as they are approved.
       </p>
     </div>
   );

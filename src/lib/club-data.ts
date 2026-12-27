@@ -17,7 +17,6 @@ export type ClubMember = {
   nativePlace: string;
   localAddress: string;
   status: MemberStatus;
-  registrationPaid: boolean;
   joined: string;
   isAdmin: boolean;
   /** Percentages, or null when there is nothing to measure yet. */
@@ -55,6 +54,15 @@ export type ClubFixture = {
   status: "upcoming" | "completed" | "cancelled";
   players: FixturePlayer[];
 };
+/** Money given to Thulli, the club's charity. Never part of what a member owes. */
+export type ThulliContribution = {
+  id: string;
+  memberId: string;
+  amount: number;
+  date: string;
+  method: string;
+  notes: string;
+};
 export type ClubContribution = {
   id: string;
   memberId: string;
@@ -77,6 +85,7 @@ export type ClubData = {
   charges: ChargeBalance[];
   payments: Payment[];
   contributions: ClubContribution[];
+  thulli: ThulliContribution[];
   notes: Record<string, string>;
 };
 
@@ -93,9 +102,9 @@ export function memberBalance(club: ClubData, memberId: string) {
   return totalOutstanding(memberCharges(club, memberId));
 }
 export function isEligible(member: ClubMember) {
-  return canPlay({ status: member.status, registration_paid: member.registrationPaid });
+  return canPlay(member);
 }
-/** Members who may attend sessions and play: approved, with registration payment confirmed. */
+/** Members who may attend sessions and play: everyone who is approved. */
 export function eligibleMembers(club: ClubData) {
   return club.members.filter(isEligible);
 }

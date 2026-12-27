@@ -179,7 +179,7 @@ function AttendanceForm({ session, members }: { session: ClubSession; members: C
       ))}
       <FormOutcome>
         {members.length === 0
-          ? "No members can attend yet. Approve them and confirm their registration payment first."
+          ? "No members can attend yet. Approve them first."
           : `${attended.length} of ${members.length} members attended (${rateLabel(percentage(attended.length, members.length))}).`}
       </FormOutcome>
     </div>

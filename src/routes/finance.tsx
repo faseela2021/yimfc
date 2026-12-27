@@ -10,16 +10,18 @@ import {
 } from "@/components/club/fields";
 import { MemberLink } from "@/components/club/member-link";
 import { ChargeMonthlyFee, MarkPaid, RecordPayment } from "@/components/club/payment-form";
+import { RecordThulli, ThulliPanel } from "@/components/club/thulli";
 import { StatusBadge, Workspace } from "@/components/club/workspace";
 import { Button } from "@/components/ui/button";
 import { useClub } from "@/hooks/use-club";
 import { memberCharges, monthLabel, shortDate } from "@/lib/club-data";
-import { FEE_TYPES, feeSummary, meta, MONTHLY_FEE, monthlyCarryover, sar } from "@/lib/club-rules";
+import { feeSummary, feeTypesIn, meta, monthlyCarryover, sar } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/finance")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
-  head: () => meta("Finance", "Fees charged, payments collected and balances still owed."),
+  head: () =>
+    meta("Finance", "Fees, payments, balances still owed and Thulli charity contributions."),
   component: () => (
     <ClubGate title="Finance" adminOnly>
       <FinancePage />
@@ -44,6 +46,9 @@ function FinancePage() {
     .filter(matches)
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const payments = club.payments.filter(matches);
+  const thulli = club.thulli.filter((row) =>
+    matches({ ...row, type: filters.type, status: filters.status }),
+  );
   const summary = feeSummary(charges);
   const total = summary.reduce(
     (sum, row) => ({
@@ -65,6 +70,7 @@ function FinancePage() {
       subtitle="What the club has charged, what has been paid and what is still owed."
       action={
         <div className="flex flex-wrap gap-2">
+          <RecordThulli />
           <ChargeMonthlyFee />
           <RecordPayment />
         </div>
@@ -86,7 +92,10 @@ function FinancePage() {
           />
           <SelectField
             label="Fee type"
-            options={[{ value: "", label: "All fee types" }, ...FEE_TYPES]}
+            options={[
+              { value: "", label: "All fee types" },
+              ...feeTypesIn([...club.charges, ...club.payments]),
+            ]}
             value={filters.type}
             onValueChange={(type) => set({ type })}
           />
@@ -149,6 +158,11 @@ function FinancePage() {
         </DataTable>
       </div>
 
+      <ThulliPanel
+        rows={thulli}
+        filtered={Boolean(filters.from || filters.to || filters.memberId)}
+      />
+
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="panel overflow-hidden">
           <PanelHeader title="Fees" detail={`${charges.length} shown`} />
@@ -191,7 +205,7 @@ function FinancePage() {
           <div className="panel overflow-hidden">
             <PanelHeader
               title="Monthly fees carried over"
-              detail={`${sar(MONTHLY_FEE)} is added on the 1st of each month until it is paid. Not filtered.`}
+              detail="The monthly fee is added on the 1st of each month until it is paid. Not filtered."
             />
             {carryovers.length === 0 && (
               <p className="px-5 py-6 text-xs text-muted-foreground">No unpaid monthly fees.</p>

@@ -16,15 +16,11 @@ const MESSAGES: Record<MembershipState, { title: string; text: string }> = {
   },
   pending: {
     title: "Registration received.",
-    text: "A club admin will review your registration and confirm your payment. You can play once both are done.",
-  },
-  "awaiting-payment": {
-    title: "You’re approved.",
-    text: "One step left: a club admin needs to confirm your registration payment before you can play.",
+    text: "A club admin will review your registration. You can play once you’re approved.",
   },
   ready: {
     title: "You’re ready to play.",
-    text: "Your membership is approved and your registration payment is confirmed.",
+    text: "Your membership is approved.",
   },
   rejected: {
     title: "Registration not approved.",
@@ -79,9 +75,6 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
             <Detail label="Local address">{member.local_address || "Not given"}</Detail>
             <Detail label="Membership">
               <StatusBadge status={member.status} />
-            </Detail>
-            <Detail label="Registration payment">
-              <StatusBadge status={member.registration_paid ? "confirmed" : "pending"} />
             </Detail>
             {isAdmin && <Detail label="Role">Club admin</Detail>}
           </dl>

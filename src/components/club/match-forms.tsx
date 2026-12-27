@@ -18,7 +18,9 @@ import {
 } from "@/lib/club-data";
 import { fixtureCapError, sar, squadError } from "@/lib/club-rules";
 
-export function AddFixture({ bigGround }: { bigGround: string }) {
+type StandardFees = Record<ClubFixture["kind"], number>;
+
+export function AddFixture({ bigGround, fees }: { bigGround: string; fees: StandardFees }) {
   return (
     <ClubAction
       label="Add fixture"
@@ -28,7 +30,7 @@ export function AddFixture({ bigGround }: { bigGround: string }) {
       savedMessage="Fixture posted."
       onSave={(form) => saveFixture(form)}
     >
-      <FixtureForm bigGround={bigGround} />
+      <FixtureForm bigGround={bigGround} fees={fees} />
     </ClubAction>
   );
 }
@@ -50,9 +52,19 @@ export function EditFixture({ fixture }: { fixture: ClubFixture }) {
   );
 }
 
-export function FixtureForm({ bigGround, fixture }: { bigGround: string; fixture?: ClubFixture }) {
+export function FixtureForm({
+  bigGround,
+  fees,
+  fixture,
+}: {
+  bigGround: string;
+  /** The fees in Club settings, which a new fixture starts from. */
+  fees?: StandardFees;
+  fixture?: ClubFixture;
+}) {
   const confirmed = fixture ? confirmedPlayers(fixture).length : 0;
-  const [kind, setKind] = useState<string>(fixture?.kind ?? "friday");
+  const [kind, setKind] = useState<ClubFixture["kind"]>(fixture?.kind ?? "friday");
+  const [fee, setFee] = useState(String(fixture?.fee ?? fees?.friday ?? 0));
   const [cap, setCap] = useState(String(fixture?.cap ?? 16));
   const feesLocked = confirmed > 0;
   return (
@@ -65,7 +77,11 @@ export function FixtureForm({ bigGround, fixture }: { bigGround: string; fixture
           { value: "tournament", label: "Tournament" },
         ]}
         value={kind}
-        onValueChange={setKind}
+        onValueChange={(value) => {
+          const next = value as ClubFixture["kind"];
+          setKind(next);
+          if (fees) setFee(String(fees[next]));
+        }}
         disabled={feesLocked}
       />
       <TextField
@@ -102,7 +118,8 @@ export function FixtureForm({ bigGround, fixture }: { bigGround: string; fixture
           step="0.01"
           required
           min="0"
-          defaultValue={fixture?.fee ?? 5}
+          value={fee}
+          onChange={(event) => setFee(event.target.value)}
           disabled={feesLocked}
         />
         <TextField

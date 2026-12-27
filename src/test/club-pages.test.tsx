@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AdminForm, MemberDetailsFields } from "@/components/club/member-actions";
-import { SquadForm } from "@/components/club/match-forms";
+import { FixtureForm, SquadForm } from "@/components/club/match-forms";
 import { MarkPaid, PaymentForm } from "@/components/club/payment-form";
+import { ThulliForm, ThulliPanel } from "@/components/club/thulli";
 import { SessionForm } from "@/components/club/session-forms";
 import { ClubContext } from "@/hooks/use-club";
 import { recentMonths, type ClubData } from "@/lib/club-data";
@@ -78,6 +79,37 @@ describe("Club forms", () => {
     ])
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     expect(screen.queryByLabelText(/position/i)).toBeNull();
+  });
+
+  it("starts a new fixture from the fee in Club settings for its type", () => {
+    render(<FixtureForm bigGround="Big ground" fees={{ friday: 7, tournament: 20 }} />);
+    expect(screen.getByLabelText("Fee (SAR)")).toHaveValue(7);
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "tournament" } });
+    expect(screen.getByLabelText("Fee (SAR)")).toHaveValue(20);
+  });
+
+  it("keeps an existing fixture's own fee when its type changes", () => {
+    const fixture = previewFixtures.find((f) => f.id === "m2")!;
+    render(<FixtureForm bigGround="Big ground" fixture={{ ...fixture, fee: 8 }} />);
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "tournament" } });
+    expect(screen.getByLabelText("Fee (SAR)")).toHaveValue(8);
+  });
+
+  it("lists Thulli contributions under a Malayalam heading, with their total", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ThulliPanel rows={previewClub.thulli} filtered={false} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText("തുള്ളി")).toHaveAttribute("lang", "ml");
+    expect(screen.getByText("SAR 100")).toBeInTheDocument();
+  });
+
+  it("refuses a Thulli contribution of nothing and leaves out rejected members", () => {
+    render(<ThulliForm />);
+    fireEvent.change(screen.getByLabelText("Amount (SAR)"), { target: { value: "0" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("greater than zero");
+    expect(screen.queryByRole("option", { name: "Rohan Das" })).toBeNull();
   });
 
   it("stops a squad at its cap", () => {

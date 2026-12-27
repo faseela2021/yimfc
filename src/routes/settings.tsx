@@ -9,12 +9,12 @@ import { Workspace } from "@/components/club/workspace";
 import { Button } from "@/components/ui/button";
 import { useClub, useSave } from "@/hooks/use-club";
 import { saveSettings } from "@/lib/club-actions";
-import { meta, MONTHLY_FEE, sar, sessionTimeError } from "@/lib/club-rules";
+import { meta, sessionTimeError } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
 
 export const Route = createFileRoute("/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(clubSettingsQuery()),
-  head: () => meta("Club settings", "Club name, grounds, registration fee and session times."),
+  head: () => meta("Club settings", "Club name, grounds, fees and session times."),
   component: () => (
     <ClubGate title="Club settings" adminOnly>
       <SettingsPage />
@@ -22,19 +22,30 @@ export const Route = createFileRoute("/settings")({
   ),
 });
 
+const FEES = [
+  { name: "monthly_fee", label: "Monthly fee" },
+  { name: "friday_match_fee", label: "Friday match fee" },
+  { name: "tournament_fee", label: "Tournament fee" },
+] as const;
+
 function SettingsPage() {
   const { data: settings } = useSuspenseQuery(clubSettingsQuery());
   const sample = useClub().mode === "sample";
   const { save, saving, error: saveError } = useSave();
   const [name, setName] = useState(settings.club_name);
-  const [fee, setFee] = useState(String(settings.registration_fee));
+  const [fees, setFees] = useState({
+    monthly_fee: String(settings.monthly_fee),
+    friday_match_fee: String(settings.friday_match_fee),
+    tournament_fee: String(settings.tournament_fee),
+  });
+  const wrongFee = FEES.find((fee) => fees[fee.name] === "" || !(Number(fees[fee.name]) >= 0));
   const [start, setStart] = useState(settings.session_start.slice(0, 5));
   const [end, setEnd] = useState(settings.session_end.slice(0, 5));
   const [auto, setAuto] = useState(settings.auto_sessions);
   const error = !name.trim()
     ? "Enter a club name."
-    : fee === "" || !(Number(fee) >= 0)
-      ? "Registration fee must be zero or more."
+    : wrongFee
+      ? `${wrongFee.label} must be zero or more.`
       : sessionTimeError(start, end);
   return (
     <Workspace
@@ -83,18 +94,24 @@ function SettingsPage() {
         <div className="panel">
           <PanelHeader title="Fees" />
           <div className="space-y-4 p-5">
-            <TextField
-              label="Registration fee (SAR)"
-              name="registration_fee"
-              type="number"
-              min="0"
-              step="0.01"
-              value={fee}
-              onChange={(event) => setFee(event.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              The monthly fee is fixed at {sar(MONTHLY_FEE)} per member. Match fees are set on each
-              fixture.
+            <div className="grid gap-4 sm:grid-cols-3">
+              {FEES.map(({ name, label }) => (
+                <TextField
+                  key={name}
+                  label={`${label} (SAR)`}
+                  name={name}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={fees[name]}
+                  onChange={(event) => setFees({ ...fees, [name]: event.target.value })}
+                />
+              ))}
+            </div>
+            <p className="text-xs leading-5 text-muted-foreground">
+              Every member is charged the monthly fee on the 1st. The match and tournament fees are
+              filled in when you add a fixture, where you can still change them for that one. Fees
+              already charged stay as they are.
             </p>
           </div>
         </div>

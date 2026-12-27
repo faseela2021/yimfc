@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { ClubAction, FormOutcome } from "./club-action";
 import { CheckField, memberOptions, SelectField, TextField } from "./fields";
 import { MemberLink } from "./member-link";
@@ -8,7 +7,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useClub } from "@/hooks/use-club";
 import {
   addMember,
-  confirmRegistration,
   editMember,
   linkAccount,
   saveAdmins,
@@ -16,8 +14,7 @@ import {
   setMemberStatus,
 } from "@/lib/club-actions";
 import type { ClubMember } from "@/lib/club-data";
-import { ADMIN_LIMIT, PAYMENT_METHODS, promotionError, sar } from "@/lib/club-rules";
-import { clubSettingsQuery } from "@/lib/club-settings.functions";
+import { ADMIN_LIMIT, promotionError } from "@/lib/club-rules";
 
 export function AddMember() {
   const { today } = useClub();
@@ -115,7 +112,7 @@ export function MemberDetailsFields({ member }: { member?: ClubMember }) {
   );
 }
 
-/** The admin steps still open for a member: approval, registration payment, rejection, linking. */
+/** The admin steps still open for a member: approval, rejection, linking. */
 export function MemberReviewActions({ member }: { member: ClubMember }) {
   return (
     <>
@@ -129,15 +126,8 @@ export function MemberReviewActions({ member }: { member: ClubMember }) {
           onSave={() => setMemberStatus(member.id, "approved")}
           size="sm"
         >
-          <FormOutcome>
-            {member.registrationPaid
-              ? "Registration payment is confirmed, so this member can play as soon as you approve."
-              : "This member still cannot play until you confirm the registration payment."}
-          </FormOutcome>
+          <FormOutcome>This member can play as soon as you approve.</FormOutcome>
         </ClubAction>
-      )}
-      {!member.registrationPaid && member.status !== "rejected" && (
-        <ConfirmRegistration member={member} />
       )}
       {member.status === "pending" && !member.isAdmin && (
         <ClubAction
@@ -154,43 +144,6 @@ export function MemberReviewActions({ member }: { member: ClubMember }) {
       )}
       {member.status === "pending" && member.userId && <LinkAccount registration={member} />}
     </>
-  );
-}
-
-function ConfirmRegistration({ member }: { member: ClubMember }) {
-  const { data: settings } = useSuspenseQuery(clubSettingsQuery());
-  const { today } = useClub();
-  return (
-    <ClubAction
-      label="Confirm fee"
-      ariaLabel={`Confirm registration payment for ${member.name}`}
-      title={`Confirm registration payment for ${member.name}`}
-      saveLabel="Confirm payment"
-      savedMessage="Registration payment confirmed."
-      onSave={(form) => confirmRegistration(member.id, form)}
-      size="sm"
-      variant="outline"
-    >
-      <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Payment date"
-            name="date"
-            type="date"
-            required
-            max={today}
-            defaultValue={today}
-          />
-          <SelectField label="Method" name="method" options={PAYMENT_METHODS} />
-        </div>
-        <FormOutcome>
-          {settings.registration_fee > 0
-            ? `Records the full registration fee of ${sar(settings.registration_fee)} as paid.`
-            : "The registration fee is SAR 0 in Club settings, so no payment is recorded."}
-          {member.status === "pending" && " This member can play once you also approve them."}
-        </FormOutcome>
-      </div>
-    </ClubAction>
   );
 }
 

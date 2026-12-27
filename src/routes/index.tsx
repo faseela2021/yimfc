@@ -15,7 +15,7 @@ export const Route = createFileRoute('/')({
 const features = [
   { icon: Sun, number: '01', title: 'Start the day on the pitch', text: 'Daily morning football, made part of your routine. Track session attendance and build your reliability rate.', tag: 'DAILY MORNING FOOTBALL' },
   { icon: Trophy, number: '02', title: 'Make Fridays count', text: 'Find the next fixture, mark your availability, and join the confirmed squad. Fixed player fees and clear no-show penalties.', tag: 'FRIDAY MATCHES' },
-  { icon: Users, number: '03', title: 'Know your teammates', text: 'Register yourself or be added by an admin. Once approved and your registration payment is confirmed, you’re ready to play.', tag: 'MEMBER ROSTER' },
+  { icon: Users, number: '03', title: 'Know your teammates', text: 'Register yourself or be added by an admin. Once a club admin approves you, you’re ready to play.', tag: 'MEMBER ROSTER' },
   { icon: Activity, number: '04', title: 'Show up. Stay consistent.', text: 'Your availability and attendance rates tell your football story. Keep track of the sessions and matches you’re part of.', tag: 'AVAILABILITY & ATTENDANCE' },
   { icon: Wallet, number: '05', title: 'Fair squads. Clear fees.', text: 'Squad caps keep every match balanced. See match fees, monthly dues, and payment history — all in SAR, all in one place.', tag: 'SQUAD LIMITS & FEES' },
   { icon: ShieldCheck, number: '06', title: 'Less admin. More football.', text: 'Approve members, organize sessions, manage finances, and track club equipment. A shared home for everything off the pitch.', tag: 'ADMIN CONTROL' },

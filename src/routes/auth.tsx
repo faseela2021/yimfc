@@ -26,7 +26,7 @@ const COPY: Record<AuthMode, { title: string; text: string }> = {
   "sign-in": { title: "Welcome back.", text: "Sign in to see your membership." },
   register: {
     title: "Join the squad.",
-    text: "Create your account. A club admin then approves you and confirms your registration payment before you play.",
+    text: "Create your account. A club admin then approves you before you play.",
   },
   forgot: {
     title: "Reset your password.",
