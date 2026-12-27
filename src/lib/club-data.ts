@@ -62,6 +62,8 @@ export type ThulliContribution = {
   date: string;
   method: string;
   notes: string;
+  /** Pending when a member sent it in and no admin has confirmed the money arrived. */
+  status: "pending" | "confirmed";
 };
 export type ClubContribution = {
   id: string;

@@ -112,9 +112,10 @@ export const previewContributions: ClubContribution[] = [
   { id: 'e5', memberId: 'arjun', item: 'Jerseys', quantity: 5, value: 150, date: '2026-12-01' },
 ];
 export const previewThulli: ThulliContribution[] = [
-  { id: "t1", memberId: "faisal", amount: 50, date: "2026-12-18", method: "Cash", notes: "" },
-  { id: "t2", memberId: "adel", amount: 30, date: "2026-12-11", method: "Bank transfer", notes: "" },
-  { id: "t3", memberId: "shahid", amount: 20, date: "2026-11-27", method: "Cash", notes: "" },
+  { id: "t4", memberId: "arjun", amount: 25, date: "2026-12-25", method: "Bank transfer", notes: "", status: "pending" },
+  { id: "t1", memberId: "faisal", amount: 50, date: "2026-12-18", method: "Cash", notes: "", status: "confirmed" },
+  { id: "t2", memberId: "adel", amount: 30, date: "2026-12-11", method: "Bank transfer", notes: "", status: "confirmed" },
+  { id: "t3", memberId: "shahid", amount: 20, date: "2026-11-27", method: "Cash", notes: "", status: "confirmed" },
 ];
 
 export const previewClub: ClubData = {

@@ -8,6 +8,7 @@ import {
   type ClubData,
   type ClubFixture,
   type ClubSession,
+  type ThulliContribution,
 } from "./club-data";
 import { supabase as db } from "@/integrations/supabase/client";
 
@@ -233,13 +234,15 @@ export async function loadClub(userId: string): Promise<ClubData> {
       value: row.value,
       date: row.contribution_date,
     })),
-    thulli: thulli.map((row) => ({
+    thulli: thulli.map((row): ThulliContribution => ({
       id: row.id,
       memberId: row.member_id,
       amount: row.amount,
       date: row.contribution_date,
       method: row.method,
       notes: row.notes,
+      // Every record from before members could send their own in was added by an admin.
+      status: row.status === "pending" ? "pending" : "confirmed",
     })),
     notes: Object.fromEntries(notes.map((row) => [row.member_id, row.notes])),
   };
