@@ -1,9 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
-import { ClubGallery } from "@/components/club/club-gallery";
+import { ClubGallery, HeroPhoto } from "@/components/club/club-gallery";
 import { photoTime, type GalleryPhoto } from "@/lib/gallery";
 import { PhotoPicker } from "@/routes/gallery";
 
@@ -12,14 +11,29 @@ const photos: GalleryPhoto[] = [
   { id: "old", addedAt: "2026-12-24T21:30:00Z", thumbnail: "data:image/jpeg;base64,b2xk" },
 ];
 
-function showGallery(gallery: GalleryPhoto[]) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+// The carousel needs these, and jsdom has neither.
+class Observer {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+vi.stubGlobal("IntersectionObserver", Observer);
+vi.stubGlobal("ResizeObserver", Observer);
+
+function showHome(gallery: GalleryPhoto[]) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
   client.setQueryData(["gallery"], gallery);
   for (const photo of gallery) client.setQueryData(["gallery-photo", photo.id], `full-${photo.id}`);
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  return render(
+    <QueryClientProvider client={client}>
+      <div data-testid="top">
+        <HeroPhoto />
+      </div>
+      <ClubGallery />
+    </QueryClientProvider>,
   );
-  return render(<ClubGallery />, { wrapper });
 }
 
 describe("Gallery", () => {
@@ -29,17 +43,20 @@ describe("Gallery", () => {
     expect(photoTime("2026-12-24T21:30:00Z")).toBe("Friday, 25 December 2026 at 12:30 am");
   });
 
-  it("shows the latest photo large, and another when chosen", () => {
-    showGallery(photos);
-    expect(screen.getByRole("img", { name: /6:10 am/ })).toHaveAttribute("src", "full-new");
-    expect(screen.getByText("Latest photo")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /12:30 am/ }));
-    expect(screen.getByRole("img", { name: /12:30 am/ })).toHaveAttribute("src", "full-old");
-    expect(screen.queryByText("Latest photo")).toBeNull();
+  it("puts the latest photo at the top and the others in the gallery section", () => {
+    showHome(photos);
+    const top = within(screen.getByTestId("top"));
+    expect(top.getByRole("img", { name: /6:10 am/ })).toHaveAttribute("src", "full-new");
+    expect(top.getByText("Friday, 25 December 2026 at 6:10 am")).toBeInTheDocument();
+    const section = within(screen.getByRole("region", { name: "Club gallery" }));
+    expect(section.getByRole("img", { name: /12:30 am/ })).toHaveAttribute("src", "full-old");
+    expect(section.queryByRole("img", { name: /6:10 am/ })).toBeNull();
   });
 
-  it("leaves Club home alone while the gallery is empty", () => {
-    expect(showGallery([]).container).toBeEmptyDOMElement();
+  it("keeps the default picture while the gallery is empty", () => {
+    showHome([]);
+    expect(screen.getByRole("img", { name: /football on a green pitch/ })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Club gallery" })).toBeNull();
   });
 
   it("warns before older photos are deleted to make room", () => {
