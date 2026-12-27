@@ -10,7 +10,7 @@ import {
   type ClubSession,
   type ThulliContribution,
 } from "./club-data";
-import { db } from "./club-db";
+import { supabase as db } from "@/integrations/supabase/client";
 
 type Page<T> = { data: T[] | null; error: Error | null; count: number | null };
 
