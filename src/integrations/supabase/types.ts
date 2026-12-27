@@ -98,35 +98,41 @@ export type Database = {
           auto_sessions: boolean
           big_ground: string
           club_name: string
+          friday_match_fee: number
           home_ground: string
           id: number
           monthly_fee: number
           registration_fee: number
           session_end: string
           session_start: string
+          tournament_fee: number
         }
         ComputedFields: never
         Insert: {
           auto_sessions?: boolean
           big_ground?: string
           club_name?: string
+          friday_match_fee?: number
           home_ground?: string
           id?: number
           monthly_fee?: number
           registration_fee?: number
           session_end?: string
           session_start?: string
+          tournament_fee?: number
         }
         Update: {
           auto_sessions?: boolean
           big_ground?: string
           club_name?: string
+          friday_match_fee?: number
           home_ground?: string
           id?: number
           monthly_fee?: number
           registration_fee?: number
           session_end?: string
           session_start?: string
+          tournament_fee?: number
         }
         Relationships: []
       }
@@ -455,6 +461,45 @@ export type Database = {
         }
         Relationships: []
       }
+      thulli_contributions: {
+        Row: {
+          amount: number
+          contribution_date: string
+          created_at: string
+          id: string
+          member_id: string
+          method: string
+          notes: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          contribution_date?: string
+          created_at?: string
+          id?: string
+          member_id: string
+          method?: string
+          notes?: string
+        }
+        Update: {
+          amount?: number
+          contribution_date?: string
+          created_at?: string
+          id?: string
+          member_id?: string
+          method?: string
+          notes?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "thulli_contributions_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -541,10 +586,6 @@ export type Database = {
           fee_type: Database["public"]["Enums"]["fee_type"]
           outstanding: number
         }[]
-      }
-      confirm_registration_payment: {
-        Args: { _date: string; _member_id: string; _method: string }
-        Returns: undefined
       }
       contribution_summary: {
         Args: Record<PropertyKey, never>

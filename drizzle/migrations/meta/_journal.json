@@ -29,6 +29,13 @@
       "when": 1798312131396,
       "tag": "0003_charge_monthly_fee",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798374848671,
+      "tag": "0004_club_fees_and_thulli",
+      "breakpoints": true
     }
   ]
 }

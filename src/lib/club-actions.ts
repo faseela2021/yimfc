@@ -84,14 +84,8 @@ export async function editMember(memberId: string, form: FormData) {
 export async function setMemberStatus(memberId: string, status: Enums["member_status"]) {
   await change(db.from("members").update({ status }).eq("id", memberId).select("id"));
 }
-export async function confirmRegistration(memberId: string, form: FormData) {
-  await run(
-    db.rpc("confirm_registration_payment", {
-      _member_id: memberId,
-      _date: required(form, "date", "a payment date"),
-      _method: required(form, "method", "a payment method"),
-    }),
-  );
+export async function confirmRegistration(_memberId: string, _form: FormData) {
+  throw new ClubError("Registration payments are no longer required. Approve the member instead.");
 }
 export async function linkAccount(registrationId: string, form: FormData) {
   await run(
