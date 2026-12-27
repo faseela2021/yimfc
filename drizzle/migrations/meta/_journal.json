@@ -36,6 +36,13 @@
       "when": 1798374848671,
       "tag": "0004_club_fees_and_thulli",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798376314007,
+      "tag": "0005_thulli_member_submissions",
+      "breakpoints": true
     }
   ]
 }

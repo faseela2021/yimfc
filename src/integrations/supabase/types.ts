@@ -470,6 +470,7 @@ export type Database = {
           member_id: string
           method: string
           notes: string
+          status: string
         }
         ComputedFields: never
         Insert: {
@@ -480,6 +481,7 @@ export type Database = {
           member_id: string
           method?: string
           notes?: string
+          status?: string
         }
         Update: {
           amount?: number
@@ -489,6 +491,7 @@ export type Database = {
           member_id?: string
           method?: string
           notes?: string
+          status?: string
         }
         Relationships: [
           {
