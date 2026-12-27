@@ -1,26 +1,6 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
+import { supabase as db } from "@/integrations/supabase/client";
 import { ClubError } from "./club-actions";
 import { readAll } from "./club-live";
-
-// This table comes from a database step applied in Lovable. It is declared here because the
-// generated types don't have it until Lovable regenerates those.
-type PhotoRow = { member_id: string; photo: string };
-type Public = Database["public"];
-type PhotoDatabase = Omit<Database, "public"> & {
-  public: Omit<Public, "Tables"> & {
-    Tables: Public["Tables"] & {
-      member_photos: {
-        Row: PhotoRow;
-        Insert: PhotoRow;
-        Update: Partial<PhotoRow>;
-        Relationships: [];
-      };
-    };
-  };
-};
-const db = supabase as unknown as SupabaseClient<PhotoDatabase>;
 
 /** Photos are saved as squares this many pixels wide, enough for the profile on a sharp screen. */
 const PHOTO_SIZE = 256;
