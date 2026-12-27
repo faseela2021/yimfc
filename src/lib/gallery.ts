@@ -1,24 +1,9 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { queryOptions } from "@tanstack/react-query";
 import type { Database } from "@/integrations/supabase/types";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase as db } from "@/integrations/supabase/client";
 import { change, ClubError, run } from "./club-actions";
 
-type GalleryRow = { id: string; added_at: string; photo: string; thumbnail: string };
-type GalleryDatabase = Omit<Database, "public"> & {
-  public: Omit<Database["public"], "Tables"> & {
-    Tables: Database["public"]["Tables"] & {
-      gallery_photos: {
-        Row: GalleryRow;
-        Insert: Pick<GalleryRow, "photo" | "thumbnail">;
-        Update: never;
-        Relationships: [];
-      };
-    };
-  };
-};
-// The generated types gain gallery_photos once Lovable applies database/club_gallery.sql.
-const db = supabase as unknown as SupabaseClient<GalleryDatabase>;
+type GalleryRow = Database["public"]["Tables"]["gallery_photos"]["Row"];
 
 /** The database deletes the oldest photo when one more than this is added. */
 export const GALLERY_LIMIT = 7;
