@@ -231,7 +231,11 @@ export async function turnOnDate(date: string) {
   );
 }
 /** Marks everyone who could have come, so that a missed session counts against their rate. */
-export async function saveAttendance(sessionId: string, members: ClubMember[], form: FormData) {
+export async function saveAttendance(
+  sessionId: string,
+  members: Pick<ClubMember, "id">[],
+  form: FormData,
+) {
   const attended = ids(form, "attended");
   refuse(members.length ? null : "No members can attend sessions yet.");
   await run(

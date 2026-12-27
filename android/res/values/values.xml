@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MFC Attendance</string>
+    <color name="club_dark">#062B18</color>
+    <color name="club_green">#167348</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/club_green</item>
+        <item name="android:colorAccent">@color/club_green</item>
+        <item name="android:statusBarColor">@color/club_dark</item>
+        <item name="android:navigationBarColor">@color/club_dark</item>
+    </style>
+</resources>
