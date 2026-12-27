@@ -1,6 +1,6 @@
 # Football Club Manager
 
-Build a mobile-first football club management web app (Supabase auth + Postgres, shadcn/ui). Make the club name configurable (default "Youth India FC-Malaz"). All money is in SAR.
+Build a mobile-first football club management web app (Supabase auth + Postgres, shadcn/ui). Make the club name configurable (default "MFC"). All money is in SAR.
 
 LANDING PAGE (public, "/"): club crest, "Est. [club name]", intro: daily morning football sessions at the home ground and Friday matches at the big ground, fixed fee per confirmed player. Buttons "Sign in / Register" and "How it works" (scrolls to features). Features section: Daily morning football (attendance per session, attendance/reliability rate), Friday matches (admins post fixtures, members mark availability, confirmed players pay a fixed fee, no-show penalty), Member roster (self-register or admin-added; admin must approve before a member can play), Availability rate, Squad limits & fees (per-match squad cap, per-player fee, no-show penalty; admin tracks who paid/owes), Admin control. CTA "Ready to join the squad?" with "Get started". Footer: "[club name] · Club Management System".
 

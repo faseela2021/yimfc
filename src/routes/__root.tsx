@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { DEFAULT_CLUB_NAME } from "../lib/club-rules";
 
 function NotFoundComponent() {
   return (
@@ -82,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Youth India FC-Malaz" },
+      { title: DEFAULT_CLUB_NAME },
       { name: "description", content: "Your football club, connected. Daily sessions, Friday matches, members and fees in one place." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Youth India FC-Malaz" },
+      { property: "og:title", content: DEFAULT_CLUB_NAME },
       { property: "og:description", content: "Your football club, connected. Daily sessions, Friday matches, members and fees in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
