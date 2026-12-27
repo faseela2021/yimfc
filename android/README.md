@@ -1,6 +1,7 @@
 # Attendance app
 
-Club admins use it to mark who came to a morning session. Members see their own recent attendance.
+Club admins use it to mark who came to a morning session, and to record monthly and Friday match fees
+as they are received. Members see their own recent attendance.
 It signs in with the same account as the website and reads and writes the same club records, under
 the same database access rules.
 

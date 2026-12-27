@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -29,6 +29,8 @@ import {
   type AppSession,
   type Marks,
 } from "./attendance-data";
+import { TakeFees } from "./take-fees";
+import { Choice, Loading, Notice, Problem } from "./screen-parts";
 
 const WEBSITE = "https://yimfc.lovable.app";
 
@@ -89,7 +91,7 @@ function SignedIn({ userId }: { userId: string }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <header className="flex items-center justify-between gap-3 bg-club-dark px-4 py-3 text-primary-foreground">
-        <h1 className="text-lg font-bold">Attendance</h1>
+        <h1 className="text-lg font-bold">MFC</h1>
         <Button
           variant="ghost"
           size="icon"
@@ -103,7 +105,7 @@ function SignedIn({ userId }: { userId: string }) {
       {!membership.data ? (
         <Loading query={membership} />
       ) : membership.data.isAdmin ? (
-        <TakeAttendance today={today} />
+        <AdminScreens today={today} />
       ) : membership.data.member?.status === "approved" ? (
         <MyAttendance today={today} memberId={membership.data.member.id} />
       ) : (
@@ -112,6 +114,24 @@ function SignedIn({ userId }: { userId: string }) {
         </Notice>
       )}
     </div>
+  );
+}
+
+function AdminScreens({ today }: { today: string }) {
+  const [screen, setScreen] = useState<"attendance" | "fees">("attendance");
+  return (
+    <>
+      <Choice
+        label="Screen"
+        value={screen}
+        onChange={setScreen}
+        options={[
+          { value: "attendance", label: "Attendance" },
+          { value: "fees", label: "Fees" },
+        ]}
+      />
+      {screen === "fees" ? <TakeFees today={today} /> : <TakeAttendance today={today} />}
+    </>
   );
 }
 
@@ -179,7 +199,7 @@ function StartSession({ today }: { today: string }) {
       await addSession(form);
     },
     // Also after a failure, which may mean that someone else has just added the session.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ["sessions"] }),
   });
   return (
     <Notice>
@@ -364,34 +384,5 @@ function MyAttendance({ today, memberId }: { today: string; memberId: string }) 
         </p>
       )}
     </main>
-  );
-}
-
-function Notice({ children }: { children: ReactNode }) {
-  return (
-    <div className="px-6 py-14 text-center text-sm leading-6 text-muted-foreground">{children}</div>
-  );
-}
-
-function Problem({ children }: { children: ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="my-3 rounded-lg bg-danger-soft px-4 py-3 text-left text-sm text-destructive"
-    >
-      {children}
-    </p>
-  );
-}
-
-function Loading({ query }: { query: { isError: boolean; refetch: () => unknown } }) {
-  if (!query.isError) return <Notice>Loading…</Notice>;
-  return (
-    <Notice>
-      The club’s records didn’t load. Check your internet connection.
-      <Button className="mt-5 h-12 w-full" onClick={() => void query.refetch()}>
-        Try again
-      </Button>
-    </Notice>
   );
 }
