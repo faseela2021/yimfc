@@ -44,7 +44,7 @@ export function GalleryPage() {
   return (
     <Workspace
       title="Gallery"
-      subtitle={`Club home shows the latest ${GALLERY_LIMIT} photos, with the newest one large.`}
+      subtitle={`Club home shows the latest ${GALLERY_LIMIT} photos, with the newest one at the top.`}
       action={photos && <AddPhotos count={photos.length} />}
     >
       <div className="panel overflow-hidden">
