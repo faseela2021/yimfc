@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AdminForm, MemberDetailsFields } from "@/components/club/member-actions";
 import { FixtureForm, SquadForm } from "@/components/club/match-forms";
 import { MarkPaid, PaymentForm } from "@/components/club/payment-form";
-import { ThulliForm, ThulliPanel } from "@/components/club/thulli";
+import { ContributeThulli, ThulliForm, ThulliPanel } from "@/components/club/thulli";
 import { SessionForm } from "@/components/club/session-forms";
 import { ClubContext } from "@/hooks/use-club";
 import { recentMonths, type ClubData } from "@/lib/club-data";
@@ -102,7 +102,27 @@ describe("Club forms", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByText("തുള്ളി")).toHaveAttribute("lang", "ml");
+    // A contribution still to be confirmed isn't counted.
     expect(screen.getByText("SAR 100")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Confirm Thulli/ })).toHaveLength(1);
+  });
+
+  it("offers the Thulli button only to approved members, without listing anyone else", () => {
+    const as = (memberId: string) =>
+      renderPlain(
+        <QueryClientProvider client={new QueryClient()}>
+          <ClubContext value={{ ...previewClub, viewer: { memberId, isAdmin: false } }}>
+            <ContributeThulli />
+          </ClubContext>
+        </QueryClientProvider>,
+      );
+    const pending = as("vivek");
+    expect(screen.queryByRole("button")).toBeNull();
+    pending.unmount();
+    as("arjun");
+    fireEvent.click(screen.getByRole("button", { name: "Contribute to Thulli" }));
+    expect(screen.getByLabelText("Amount (SAR)")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Member")).toBeNull();
   });
 
   it("refuses a Thulli contribution of nothing and leaves out rejected members", () => {

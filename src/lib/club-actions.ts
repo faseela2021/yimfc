@@ -1,6 +1,6 @@
 import type { Database } from "@/integrations/supabase/types";
 import { confirmedPlayers, type ClubFixture, type ClubMember, type ClubSession } from "./club-data";
-import { supabase as db } from "@/integrations/supabase/client";
+import { db } from "./club-db";
 import {
   contributionError,
   fixtureCapError,
@@ -143,19 +143,35 @@ export async function markPaymentPaid(paymentId: string) {
 
 // Thulli
 
-export async function saveThulli(form: FormData, thulliId?: string) {
+function thulliDetails(form: FormData) {
   const amount = money(form, "amount", "an amount");
   refuse(thulliError(amount));
-  const row = {
-    member_id: required(form, "member_id", "a member"),
+  return {
     amount,
     contribution_date: required(form, "date", "a date"),
     method: required(form, "method", "a payment method"),
     notes: text(form, "notes"),
   };
+}
+/** For admins, who record money the club already has. */
+export async function saveThulli(form: FormData, thulliId?: string) {
+  const row = { ...thulliDetails(form), member_id: required(form, "member_id", "a member") };
   if (thulliId)
     await change(db.from("thulli_contributions").update(row).eq("id", thulliId).select("id"));
   else await run(db.from("thulli_contributions").insert(row));
+}
+/** For a member's own contribution, which waits for an admin to confirm it. */
+export async function contributeThulli(memberId: string, form: FormData) {
+  await run(
+    db
+      .from("thulli_contributions")
+      .insert({ ...thulliDetails(form), member_id: memberId, status: "pending" }),
+  );
+}
+export async function confirmThulli(thulliId: string) {
+  await change(
+    db.from("thulli_contributions").update({ status: "confirmed" }).eq("id", thulliId).select("id"),
+  );
 }
 export async function deleteThulli(thulliId: string) {
   await change(db.from("thulli_contributions").delete().eq("id", thulliId).select("id"));

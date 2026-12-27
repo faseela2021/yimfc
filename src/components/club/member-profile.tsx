@@ -229,13 +229,17 @@ export function MemberProfile({
         <Panel title={<ThulliHeading />}>
           <DataTable
             empty={thulli.length === 0 && "No Thulli contributions recorded."}
-            columns={[{ label: "Date" }, { label: "Method" }, { label: "Amount" }]}
+            columns={[{ label: "Contribution" }, { label: "Amount" }, { label: "Status" }]}
           >
             {thulli.map((row) => (
               <tr key={row.id}>
-                <td>{shortDate(row.date)}</td>
-                <td>{row.method}</td>
+                <td>
+                  {shortDate(row.date)} · {row.method}
+                </td>
                 <td className="whitespace-nowrap font-semibold">{sar(row.amount)}</td>
+                <td>
+                  <StatusBadge status={row.status} />
+                </td>
               </tr>
             ))}
           </DataTable>
