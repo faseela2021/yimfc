@@ -31,6 +31,7 @@ describe("Club pages", () => {
     ["/finance", "/finance"],
     ["/equipment", "/equipment"],
     ["/settings", "/settings"],
+    ["/gallery", "/gallery"],
   ])("serves %s", (path, routeId) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);

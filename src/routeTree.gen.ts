@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EquipmentRouteImport } from './routes/equipment'
 import { Route as FinanceRouteImport } from './routes/finance'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as MatchesRouteImport } from './routes/matches'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SessionsRouteImport } from './routes/sessions'
@@ -44,6 +45,11 @@ const EquipmentRoute = EquipmentRouteImport.update({
 const FinanceRoute = FinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MatchesRoute = MatchesRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/equipment': typeof EquipmentRoute
   '/finance': typeof FinanceRoute
+  '/gallery': typeof GalleryRoute
   '/matches': typeof MatchesRoute
   '/profile': typeof ProfileRoute
   '/sessions': typeof SessionsRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/equipment': typeof EquipmentRoute
   '/finance': typeof FinanceRoute
+  '/gallery': typeof GalleryRoute
   '/matches': typeof MatchesRoute
   '/profile': typeof ProfileRoute
   '/sessions': typeof SessionsRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/equipment': typeof EquipmentRoute
   '/finance': typeof FinanceRoute
+  '/gallery': typeof GalleryRoute
   '/matches': typeof MatchesRoute
   '/profile': typeof ProfileRoute
   '/sessions': typeof SessionsRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/equipment'
     | '/finance'
+    | '/gallery'
     | '/matches'
     | '/profile'
     | '/sessions'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/equipment'
     | '/finance'
+    | '/gallery'
     | '/matches'
     | '/profile'
     | '/sessions'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/equipment'
     | '/finance'
+    | '/gallery'
     | '/matches'
     | '/profile'
     | '/sessions'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   EquipmentRoute: typeof EquipmentRoute
   FinanceRoute: typeof FinanceRoute
+  GalleryRoute: typeof GalleryRoute
   MatchesRoute: typeof MatchesRoute
   ProfileRoute: typeof ProfileRoute
   SessionsRoute: typeof SessionsRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/finance'
       fullPath: '/finance'
       preLoaderRoute: typeof FinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/matches': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   EquipmentRoute: EquipmentRoute,
   FinanceRoute: FinanceRoute,
+  GalleryRoute: GalleryRoute,
   MatchesRoute: MatchesRoute,
   ProfileRoute: ProfileRoute,
   SessionsRoute: SessionsRoute,

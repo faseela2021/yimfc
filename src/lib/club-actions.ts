@@ -19,7 +19,7 @@ function refuse(problem: string | null) {
   if (problem) throw new ClubError(problem);
 }
 
-async function run(request: PromiseLike<Result>) {
+export async function run(request: PromiseLike<Result>) {
   const { data, error } = await request;
   if (error) throw error;
   return data;
@@ -29,7 +29,7 @@ async function run(request: PromiseLike<Result>) {
  * For updates and deletes that end in `.select()`. The database's access rules skip rows the
  * person may not change without reporting an error, so no rows back means nothing was saved.
  */
-async function change(request: PromiseLike<Result>) {
+export async function change(request: PromiseLike<Result>) {
   const rows = await run(request);
   if (!Array.isArray(rows) || rows.length === 0)
     throw new ClubError("Nothing was changed. You may no longer have admin access.");
