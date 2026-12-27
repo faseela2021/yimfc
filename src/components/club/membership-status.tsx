@@ -40,6 +40,7 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
     }
     queryClient.removeQueries({ queryKey: ["my-membership"] });
     queryClient.removeQueries({ queryKey: ["club"] });
+    queryClient.removeQueries({ queryKey: ["member-photos"] });
   };
 
   let body;

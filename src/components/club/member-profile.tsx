@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Activity, CalendarCheck, Package, Wallet } from "lucide-react";
 import { DataTable, PanelHeader } from "./fields";
 import { EditMember, EditNotes, MemberReviewActions } from "./member-actions";
+import { MemberAvatar } from "./member-avatar";
+import { MemberPhotoActions } from "./member-photo";
 import { ChargeMonthlyFee, RecordPayment } from "./payment-form";
 import { ThulliHeading } from "./thulli";
 import { StatCard, StatusBadge } from "./workspace";
@@ -9,7 +11,6 @@ import { useClub } from "@/hooks/use-club";
 import {
   ATTENDANCE_DAYS,
   dayName,
-  initials,
   isEligible,
   memberBalance,
   memberCharges,
@@ -45,9 +46,11 @@ export function MemberProfile({
   return (
     <div className="space-y-6">
       <div className="panel flex flex-wrap items-center gap-5 p-6">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-lg font-extrabold text-primary">
-          {initials(member.name)}
-        </span>
+        <MemberAvatar
+          memberId={member.id}
+          name={member.name}
+          className="h-20 w-20 font-display text-lg font-extrabold"
+        />
         <div className="min-w-[200px] flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-bold">{member.name}</h2>
@@ -62,6 +65,11 @@ export function MemberProfile({
           <p className="mt-1 text-xs text-muted-foreground">
             {playable ? "Can play" : "Cannot play yet"}
           </p>
+          {(isAdmin || member.status !== "rejected") && (
+            <div className="mt-3">
+              <MemberPhotoActions member={member} />
+            </div>
+          )}
         </div>
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
