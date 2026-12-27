@@ -330,8 +330,11 @@ export type Database = {
       }
       members: {
         Row: {
+          blood_group: string
           created_at: string
           date_of_birth: string | null
+          emergency_contact_phone: string
+          emergency_contact_relation: string
           full_name: string
           id: string
           joined_at: string
@@ -346,8 +349,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          blood_group?: string
           created_at?: string
           date_of_birth?: string | null
+          emergency_contact_phone?: string
+          emergency_contact_relation?: string
           full_name: string
           id?: string
           joined_at?: string
@@ -361,8 +367,11 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          blood_group?: string
           created_at?: string
           date_of_birth?: string | null
+          emergency_contact_phone?: string
+          emergency_contact_relation?: string
           full_name?: string
           id?: string
           joined_at?: string
@@ -669,6 +678,14 @@ export type Database = {
           _status?: string
         }
         Returns: string
+      }
+      save_my_emergency_details: {
+        Args: {
+          _blood_group: string
+          _contact_phone: string
+          _contact_relation: string
+        }
+        Returns: undefined
       }
       save_session: {
         Args: {
