@@ -282,6 +282,30 @@ export type Database = {
           },
         ]
       }
+      member_photos: {
+        Row: {
+          member_id: string
+          photo: string
+        }
+        ComputedFields: never
+        Insert: {
+          member_id: string
+          photo: string
+        }
+        Update: {
+          member_id?: string
+          photo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_photos_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: true
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       members: {
         Row: {
           created_at: string

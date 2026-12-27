@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { MemberAvatar } from "./member-avatar";
 import { useClub } from "@/hooks/use-club";
-import { findMember, initials } from "@/lib/club-data";
+import { findMember } from "@/lib/club-data";
 
 export function MemberLink({
   memberId,
@@ -16,11 +17,7 @@ export function MemberLink({
       params={{ memberId }}
       className="inline-flex items-center gap-2.5 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
     >
-      {showAvatar && (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-primary">
-          {initials(name)}
-        </span>
-      )}
+      {showAvatar && <MemberAvatar memberId={memberId} name={name} />}
       <span className="text-xs">{name}</span>
     </Link>
   );
