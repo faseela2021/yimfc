@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { BLOOD_GROUP_OPTIONS } from "@/lib/emergency-details";
 import {
   authErrorMessage,
   forgotSchema,
@@ -150,6 +151,9 @@ export function RegisterForm({ onEmailSent }: { onEmailSent: (email: string) => 
         profession: "",
         native_place: "",
         local_address: "",
+        blood_group: "",
+        emergency_contact_phone: "",
+        emergency_contact_relation: "",
         email: "",
         password: "",
       }}
@@ -195,6 +199,44 @@ export function RegisterForm({ onEmailSent }: { onEmailSent: (email: string) => 
             label="Local address (where you live now)"
             autoComplete="street-address"
           />
+          <FormField
+            control={control}
+            name="blood_group"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Blood group (optional)</FormLabel>
+                <FormControl>
+                  <select
+                    className="h-11 w-full rounded-md border border-input bg-card px-2.5 text-base shadow-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
+                    {...field}
+                  >
+                    {BLOOD_GROUP_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <TextField
+            control={control}
+            name="emergency_contact_phone"
+            label="Emergency contact number (optional)"
+            type="tel"
+            autoComplete="off"
+          />
+          <TextField
+            control={control}
+            name="emergency_contact_relation"
+            label="Relation with contact (for example, wife or brother)"
+            autoComplete="off"
+          />
+          <p className="text-xs leading-5 text-muted-foreground">
+            Only you and the club admins can see your details.
+          </p>
           <TextField
             control={control}
             name="email"
