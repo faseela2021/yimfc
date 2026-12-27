@@ -77,6 +77,9 @@ describe("Club forms", () => {
       "Profession",
       "Native place",
       "Local address",
+      "Blood group",
+      "Emergency contact number",
+      "Relation with contact",
     ])
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     expect(screen.queryByLabelText(/position/i)).toBeNull();

@@ -10,7 +10,7 @@ import {
   type ClubSession,
   type ThulliContribution,
 } from "./club-data";
-import { supabase as db } from "@/integrations/supabase/client";
+import { db } from "./club-db";
 
 type Page<T> = { data: T[] | null; error: Error | null; count: number | null };
 
@@ -54,7 +54,7 @@ export async function loadClub(userId: string): Promise<ClubData> {
       db
         .from("members")
         .select(
-          "id,user_id,full_name,phone,date_of_birth,profession,native_place,local_address,status,joined_at",
+          "id,user_id,full_name,phone,date_of_birth,profession,native_place,local_address,blood_group,emergency_contact_phone,emergency_contact_relation,status,joined_at",
           counted,
         )
         .order("full_name")
@@ -197,6 +197,9 @@ export async function loadClub(userId: string): Promise<ClubData> {
       profession: row.profession,
       nativePlace: row.native_place,
       localAddress: row.local_address,
+      bloodGroup: row.blood_group,
+      emergencyPhone: row.emergency_contact_phone,
+      emergencyRelation: row.emergency_contact_relation,
       status: row.status,
       joined: row.joined_at,
       isAdmin: row.user_id !== null && adminIds.has(row.user_id),

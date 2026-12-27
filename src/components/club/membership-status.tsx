@@ -74,6 +74,13 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
             <Detail label="Profession">{member.profession || "Not given"}</Detail>
             <Detail label="Native place">{member.native_place || "Not given"}</Detail>
             <Detail label="Local address">{member.local_address || "Not given"}</Detail>
+            <Detail label="Blood group">{member.blood_group || "Not given"}</Detail>
+            <Detail label="Emergency contact number">
+              {member.emergency_contact_phone || "Not given"}
+            </Detail>
+            <Detail label="Relation with contact">
+              {member.emergency_contact_relation || "Not given"}
+            </Detail>
             <Detail label="Membership">
               <StatusBadge status={member.status} />
             </Detail>

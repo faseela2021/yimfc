@@ -13,6 +13,9 @@ const valid = {
   profession: "Engineer",
   native_place: "Kozhikode",
   local_address: "Building 12, Malaz, Riyadh",
+  blood_group: "O+",
+  emergency_contact_phone: "+966 50 000 0001",
+  emergency_contact_relation: "Brother",
   email: " sam@example.com ",
   password: "morning-football",
 };
@@ -33,11 +36,19 @@ describe("Member registration", () => {
     ["profession", ""],
     ["native_place", ""],
     ["local_address", ""],
+    ["blood_group", "C+"],
+    ["emergency_contact_phone", ""],
+    ["emergency_contact_phone", "my brother"],
+    ["emergency_contact_relation", ""],
     ["email", "sam@"],
     ["password", "short"],
   ])("rejects an invalid %s", (field, value) => {
     const result = registerSchema.safeParse({ ...valid, [field]: value });
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
+  });
+  it("lets a member leave the emergency details empty", () => {
+    const empty = { blood_group: "", emergency_contact_phone: "", emergency_contact_relation: "" };
+    expect(registerSchema.safeParse({ ...valid, ...empty }).success).toBe(true);
   });
   it("drops any status or role sent with a registration", () => {
     const parsed = registerSchema.parse({ ...valid, status: "approved", role: "admin" });
