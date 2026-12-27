@@ -1,6 +1,6 @@
 import type { Database } from "@/integrations/supabase/types";
 import { confirmedPlayers, type ClubFixture, type ClubMember, type ClubSession } from "./club-data";
-import { db } from "./club-db";
+import { supabase as db } from "@/integrations/supabase/client";
 import {
   contributionError,
   fixtureCapError,
