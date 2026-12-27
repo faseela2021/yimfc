@@ -1,7 +1,7 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Activity, ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, Home, LayoutDashboard, Menu, Package, Settings, Shield, Trophy, UserRound, Users, Wallet, X } from 'lucide-react';
+import { Activity, ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, Home, Images, LayoutDashboard, Menu, Package, Settings, Shield, Trophy, UserRound, Users, Wallet, X } from 'lucide-react';
 import { AccountLink } from './account-link';
 import { Brand } from './brand';
 import { MemberAvatar } from './member-avatar';
@@ -20,6 +20,7 @@ const navigation = [
   { to: '/equipment', label: 'Club contributions', icon: Package, adminOnly: true },
   { to: '/profile', label: 'My Profile', icon: UserRound, adminOnly: false },
   { to: '/settings', label: 'Club settings', icon: Settings, adminOnly: true },
+  { to: '/gallery', label: 'Gallery', icon: Images, adminOnly: true },
 ] as const;
 export function Workspace({ children, title, subtitle, action }: { children: ReactNode; title: string; subtitle: string; action?: ReactNode }) {
   const { data: settings } = useSuspenseQuery(clubSettingsQuery());

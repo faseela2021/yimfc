@@ -30,7 +30,7 @@ export function useSave() {
     } finally {
       // Also after a failure, because some saves have more than one step.
       await Promise.all(
-        ["club", "club-settings", "my-membership"].map((key) =>
+        ["club", "club-settings", "my-membership", "gallery"].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       );
