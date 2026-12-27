@@ -43,6 +43,13 @@
       "when": 1798376314007,
       "tag": "0005_thulli_member_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798397287941,
+      "tag": "0006_member_photos",
+      "breakpoints": true
     }
   ]
 }
