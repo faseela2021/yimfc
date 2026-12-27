@@ -218,6 +218,28 @@ export type Database = {
         }
         Relationships: []
       }
+      gallery_photos: {
+        Row: {
+          added_at: string
+          id: string
+          photo: string
+          thumbnail: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          id?: string
+          photo: string
+          thumbnail: string
+        }
+        Update: {
+          added_at?: string
+          id?: string
+          photo?: string
+          thumbnail?: string
+        }
+        Relationships: []
+      }
       match_players: {
         Row: {
           available: boolean
