@@ -31,31 +31,34 @@
   --color-ring: var(--primary);
   --color-club-dark: var(--club-dark);
   --color-club-light: var(--club-light);
-  --color-club-lime: var(--club-lime);
+  --color-club-red: var(--club-red);
+  --color-club-rose: var(--club-rose);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger-soft: var(--danger-soft);
   --color-chart-1: var(--primary);
-  --color-chart-2: var(--club-lime);
+  --color-chart-2: var(--club-red);
   --color-chart-3: var(--muted-foreground);
   --color-chart-4: var(--warning);
   --color-chart-5: var(--secondary);
 }
 :root {
+  /* Taken from the club logo: blue ring, red ball. Red is an accent only, as it also marks errors. */
   --radius: .75rem;
-  --background: oklch(.989 .003 106);
-  --foreground: oklch(.235 .021 159);
+  --background: oklch(.99 .002 265);
+  --foreground: oklch(.22 .025 268);
   --card: oklch(1 0 0);
-  --primary: oklch(.45 .12 155);
+  --primary: oklch(.37 .19 266);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(.955 .024 152);
-  --muted: oklch(.963 .006 151);
-  --muted-foreground: oklch(.525 .015 158);
-  --border: oklch(.913 .012 154);
+  --secondary: oklch(.95 .024 268);
+  --muted: oklch(.963 .006 266);
+  --muted-foreground: oklch(.52 .02 267);
+  --border: oklch(.913 .012 267);
   --destructive: oklch(.55 .18 26);
-  --club-dark: oklch(.25 .061 161);
-  --club-light: oklch(.985 .008 148);
-  --club-lime: oklch(.88 .16 126);
+  --club-dark: oklch(.22 .095 268);
+  --club-light: oklch(.982 .008 267);
+  --club-red: oklch(.57 .228 28);
+  --club-rose: oklch(.8 .11 21);
   --warning: oklch(.51 .11 64);
   --warning-soft: oklch(.967 .039 86);
   --danger-soft: oklch(.967 .016 25);
@@ -66,15 +69,15 @@
   body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   button, a { -webkit-tap-highlight-color: transparent; }
   h1, h2, h3, h4 { font-family: var(--font-display); }
-  ::selection { background: var(--club-lime); color: var(--club-dark); }
+  ::selection { background: var(--club-red); color: var(--primary-foreground); }
 }
 @utility page-width { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
 @utility label-kicker { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 @utility panel { border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
-@utility soft-shadow { box-shadow: 0 16px 42px oklch(.25 .04 155 / .08); }
+@utility soft-shadow { box-shadow: 0 16px 42px oklch(.25 .06 267 / .08); }
 .hero-photo { aspect-ratio: 1.08; object-fit: cover; object-position: 50% 50%; }
 .pitch-lines { background-image: linear-gradient(90deg, transparent 49.8%, oklch(1 0 0 / .09) 50%, transparent 50.2%); }
 .feature-card { transition: transform .2s, border-color .2s, box-shadow .2s; }
-.feature-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 12px 35px oklch(.3 .06 151 / .05); }
+.feature-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 12px 35px oklch(.3 .08 267 / .07); }
 @media(max-width:640px) { .page-width { width: calc(100% - 36px); } .hero-photo { aspect-ratio: 1.18; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *, *::before, *::after { transition:none!important; animation:none!important; } }

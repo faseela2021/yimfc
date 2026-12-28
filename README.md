@@ -17,7 +17,7 @@ FRIDAY MATCHES: admins post fixtures (date, ground, squad cap, per-player fee, n
 
 PROFILES: central member profile page (info, status, all fees and outstanding balance, payment history, attendance, club item contributions, admin notes). Every member name across admin screens is a clickable link (reusable MemberLink component) to that profile. Members get a "My Profile" view showing only their own data (same component, permissions toggled by role); direct access to another member's profile is denied. Club item contribution tracking (footballs, bibs, cones, first-aid, jerseys): item, quantity/value, date, member; club-wide summary and per-member history; admins add/edit/delete.
 
-Start with the database schema and RLS, then auth, then the screens. Keep the design clean, green/white, mobile-first.
+Start with the database schema and RLS, then auth, then the screens. Keep the design clean, in the logo's blue and red on white, mobile-first.
 
 This project was built with [Lovable](https://lovable.dev).
 
