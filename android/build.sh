@@ -2,8 +2,8 @@
 # Builds android/build/mfc-attendance.apk. See android/README.md for what it needs.
 set -euo pipefail
 
-VERSION_CODE=3     # Raise by one for every APK handed out, or phones refuse the update.
-VERSION_NAME=1.2
+VERSION_CODE=4     # Raise by one for every APK handed out, or phones refuse the update.
+VERSION_NAME=1.3
 
 : "${KEYSTORE:?Set KEYSTORE to the signing key file}"
 : "${KEYSTORE_PASSWORD_FILE:?Set KEYSTORE_PASSWORD_FILE to the file holding its password}"
