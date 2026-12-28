@@ -83,7 +83,7 @@ export function ClubGallery() {
       <Carousel setApi={setApi} opts={{ align: "start" }} aria-label="Club gallery">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <span className="label-kicker text-primary">FROM THE GALLERY</span>
+            <span className="label-kicker text-club-red">FROM THE GALLERY</span>
             <h2 className="mt-4 text-3xl font-extrabold tracking-[-.035em] sm:text-[38px]">
               More from the club
             </h2>

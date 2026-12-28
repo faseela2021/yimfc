@@ -1,6 +1,6 @@
 # Football Club Manager
 
-Build a mobile-first football club management web app (Supabase auth + Postgres, shadcn/ui). Make the club name configurable (default "Youth India FC-Malaz"). All money is in SAR.
+Build a mobile-first football club management web app (Supabase auth + Postgres, shadcn/ui). Make the club name configurable (default "MFC"). All money is in SAR.
 
 LANDING PAGE (public, "/"): club crest, "Est. [club name]", intro: daily morning football sessions at the home ground and Friday matches at the big ground, fixed fee per confirmed player. Buttons "Sign in / Register" and "How it works" (scrolls to features). Features section: Daily morning football (attendance per session, attendance/reliability rate), Friday matches (admins post fixtures, members mark availability, confirmed players pay a fixed fee, no-show penalty), Member roster (self-register or admin-added; admin must approve before a member can play), Availability rate, Squad limits & fees (per-match squad cap, per-player fee, no-show penalty; admin tracks who paid/owes), Admin control. CTA "Ready to join the squad?" with "Get started". Footer: "[club name] · Club Management System".
 
@@ -17,7 +17,7 @@ FRIDAY MATCHES: admins post fixtures (date, ground, squad cap, per-player fee, n
 
 PROFILES: central member profile page (info, status, all fees and outstanding balance, payment history, attendance, club item contributions, admin notes). Every member name across admin screens is a clickable link (reusable MemberLink component) to that profile. Members get a "My Profile" view showing only their own data (same component, permissions toggled by role); direct access to another member's profile is denied. Club item contribution tracking (footballs, bibs, cones, first-aid, jerseys): item, quantity/value, date, member; club-wide summary and per-member history; admins add/edit/delete.
 
-Start with the database schema and RLS, then auth, then the screens. Keep the design clean, green/white, mobile-first.
+Start with the database schema and RLS, then auth, then the screens. Keep the design clean, in the logo's blue and red on white, mobile-first.
 
 This project was built with [Lovable](https://lovable.dev).
 

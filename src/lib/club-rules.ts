@@ -1,4 +1,4 @@
-export const DEFAULT_CLUB_NAME = 'Youth India FC-Malaz';
+export const DEFAULT_CLUB_NAME = 'MFC';
 export const ADMIN_LIMIT_ERROR = 'Admin limit reached. Maximum 3 admins. Remove an existing admin first.';
 export const FEE_TYPES = ['Monthly Fee', 'Friday Match Fee', 'Tournament Fee'] as const;
 /** No longer charged. Records from before it was removed still show. */
@@ -20,7 +20,7 @@ export function sar(amount: number) {
   return `SAR ${amount.toLocaleString('en', { maximumFractionDigits: 2 })}`;
 }
 export function meta(title: string, description: string) {
-  return { meta: [{ title: `${title} · Youth India FC-Malaz` }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] };
+  return { meta: [{ title: `${title} · ${DEFAULT_CLUB_NAME}` }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] };
 }
 
 export const ADMIN_LIMIT = 3;
