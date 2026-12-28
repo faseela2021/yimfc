@@ -8,6 +8,7 @@ import {
   squadError,
   thulliError,
 } from "./club-rules";
+import { emergencyContactError } from "./emergency-details";
 
 type Enums = Database["public"]["Enums"];
 type Result = { data?: unknown; error: { message: string; code?: string } | null };
@@ -65,6 +66,18 @@ function ids(form: FormData, name: string) {
 
 // Members
 
+function emergencyDetails(form: FormData) {
+  const details = {
+    blood_group: text(form, "blood_group"),
+    emergency_contact_phone: text(form, "emergency_contact_phone"),
+    emergency_contact_relation: text(form, "emergency_contact_relation"),
+  };
+  refuse(
+    emergencyContactError(details.emergency_contact_phone, details.emergency_contact_relation)
+      ?.message ?? null,
+  );
+  return details;
+}
 function memberDetails(form: FormData) {
   return {
     full_name: required(form, "full_name", "the member’s name"),
@@ -73,6 +86,7 @@ function memberDetails(form: FormData) {
     profession: text(form, "profession"),
     native_place: text(form, "native_place"),
     local_address: text(form, "local_address"),
+    ...emergencyDetails(form),
   };
 }
 export async function addMember(form: FormData) {
@@ -86,6 +100,17 @@ export async function addMember(form: FormData) {
 }
 export async function editMember(memberId: string, form: FormData) {
   await change(db.from("members").update(memberDetails(form)).eq("id", memberId).select("id"));
+}
+/** Members can change only these details of their own record. */
+export async function saveMyEmergencyDetails(form: FormData) {
+  const details = emergencyDetails(form);
+  await run(
+    db.rpc("save_my_emergency_details", {
+      _blood_group: details.blood_group,
+      _contact_phone: details.emergency_contact_phone,
+      _contact_relation: details.emergency_contact_relation,
+    }),
+  );
 }
 export async function setMemberStatus(memberId: string, status: Enums["member_status"]) {
   await change(db.from("members").update({ status }).eq("id", memberId).select("id"));

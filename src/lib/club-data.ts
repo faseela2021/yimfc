@@ -16,6 +16,10 @@ export type ClubMember = {
   profession: string;
   nativePlace: string;
   localAddress: string;
+  /** Emergency details are empty when not given. */
+  bloodGroup: string;
+  emergencyPhone: string;
+  emergencyRelation: string;
   status: MemberStatus;
   joined: string;
   isAdmin: boolean;

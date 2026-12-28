@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { MemberStatus } from "./club-rules";
+import { BLOOD_GROUPS, emergencyContactError, PHONE_PATTERN } from "./emergency-details";
 
 const email = z.string().trim().pipe(z.email("Enter a valid email address."));
 const newPassword = z
@@ -13,16 +14,13 @@ export const signInSchema = z.object({
 });
 export const forgotSchema = z.object({ email });
 export const resetSchema = z.object({ password: newPassword });
-export const registerSchema = z.object({
+const registerFields = z.object({
   full_name: z
     .string()
     .trim()
     .min(2, "Enter your full name.")
     .max(80, "Use 80 characters or fewer."),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9][0-9 ()-]{6,19}$/, "Enter a valid phone number."),
+  phone: z.string().trim().regex(PHONE_PATTERN, "Enter a valid phone number."),
   date_of_birth: z.iso
     .date({ error: "Enter your date of birth.", abort: true })
     .refine(
@@ -44,8 +42,23 @@ export const registerSchema = z.object({
     .trim()
     .min(5, "Enter your local address.")
     .max(200, "Use 200 characters or fewer."),
+  blood_group: z.enum(["", ...BLOOD_GROUPS]),
+  emergency_contact_phone: z.string().trim(),
+  emergency_contact_relation: z.string().trim().max(40, "Use 40 characters or fewer."),
   email,
   password: newPassword,
+});
+export const registerSchema = registerFields.superRefine((values, context) => {
+  const error = emergencyContactError(
+    values.emergency_contact_phone,
+    values.emergency_contact_relation,
+  );
+  if (error)
+    context.addIssue({
+      code: "custom",
+      path: [`emergency_contact_${error.field}`],
+      message: error.message,
+    });
 });
 
 export type SignInValues = z.infer<typeof signInSchema>;

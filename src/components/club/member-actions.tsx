@@ -10,11 +10,13 @@ import {
   editMember,
   linkAccount,
   saveAdmins,
+  saveMyEmergencyDetails,
   saveNotes,
   setMemberStatus,
 } from "@/lib/club-actions";
 import type { ClubMember } from "@/lib/club-data";
 import { ADMIN_LIMIT, promotionError } from "@/lib/club-rules";
+import { BLOOD_GROUP_OPTIONS } from "@/lib/emergency-details";
 
 export function AddMember() {
   const { today } = useClub();
@@ -108,7 +110,55 @@ export function MemberDetailsFields({ member }: { member?: ClubMember }) {
         autoComplete="off"
         defaultValue={member?.localAddress}
       />
+      <EmergencyFields member={member} />
     </div>
+  );
+}
+
+function EmergencyFields({ member }: { member?: ClubMember | undefined }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <SelectField
+        label="Blood group"
+        name="blood_group"
+        options={BLOOD_GROUP_OPTIONS}
+        defaultValue={member?.bloodGroup ?? ""}
+      />
+      <TextField
+        label="Emergency contact number"
+        name="emergency_contact_phone"
+        type="tel"
+        maxLength={20}
+        autoComplete="off"
+        defaultValue={member?.emergencyPhone}
+      />
+      <TextField
+        label="Relation with contact"
+        name="emergency_contact_relation"
+        maxLength={40}
+        autoComplete="off"
+        placeholder="For example, wife or brother"
+        defaultValue={member?.emergencyRelation}
+      />
+    </div>
+  );
+}
+
+/** For members on their own profile. Admins change these in Edit details. */
+export function EditMyEmergencyDetails({ member }: { member: ClubMember }) {
+  return (
+    <ClubAction
+      label="Edit emergency details"
+      title="Your emergency details"
+      description="Only you and the club admins can see these."
+      saveLabel="Save details"
+      savedMessage="Details saved."
+      onSave={saveMyEmergencyDetails}
+      size="sm"
+      variant="outline"
+    >
+      <EmergencyFields member={member} />
+    </ClubAction>
   );
 }
 

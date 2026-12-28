@@ -32,7 +32,7 @@ export function useMyMembership(userId: string | undefined) {
         supabase
           .from("members")
           .select(
-            "id,full_name,phone,date_of_birth,profession,native_place,local_address,status,joined_at",
+            "id,full_name,phone,date_of_birth,profession,native_place,local_address,blood_group,emergency_contact_phone,emergency_contact_relation,status,joined_at",
           )
           .eq("user_id", userId!)
           .maybeSingle(),
