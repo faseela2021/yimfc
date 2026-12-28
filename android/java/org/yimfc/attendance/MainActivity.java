@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
         // Browsers refuse to run a module script served as any other type.
         if (path.endsWith(".js")) return "text/javascript";
         if (path.endsWith(".css")) return "text/css";
+        if (path.endsWith(".png")) return "image/png";
         return "application/octet-stream";
     }
 }
