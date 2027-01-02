@@ -6,6 +6,8 @@
   --font-sans: 'DM Sans', sans-serif;
   --font-display: 'Manrope', sans-serif;
   --font-malayalam: 'Noto Sans Malayalam', sans-serif;
+  --font-malayalam-serif: 'Noto Serif Malayalam', serif;
+  --font-latin-serif: 'Noto Serif', serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -33,6 +35,7 @@
   --color-club-light: var(--club-light);
   --color-club-red: var(--club-red);
   --color-club-rose: var(--club-rose);
+  --color-club-gold: var(--club-gold);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger-soft: var(--danger-soft);
@@ -59,6 +62,7 @@
   --club-light: oklch(.982 .008 267);
   --club-red: oklch(.57 .228 28);
   --club-rose: oklch(.8 .11 21);
+  --club-gold: #a16207;
   --warning: oklch(.51 .11 64);
   --warning-soft: oklch(.967 .039 86);
   --danger-soft: oklch(.967 .016 25);
