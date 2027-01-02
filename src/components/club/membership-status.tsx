@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useMyMembership } from "@/hooks/use-account";
 import { supabase } from "@/integrations/supabase/client";
 import { shortDate } from "@/lib/club-data";
+import { hometownOf, hometownRows } from "@/lib/hometown";
 import { membershipState, type MembershipState } from "@/lib/member-registration";
 import { StatusBadge } from "./workspace";
 
@@ -72,7 +73,6 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
               {member.date_of_birth ? shortDate(member.date_of_birth) : "Not given"}
             </Detail>
             <Detail label="Profession">{member.profession || "Not given"}</Detail>
-            <Detail label="Native place">{member.native_place || "Not given"}</Detail>
             <Detail label="Local address">{member.local_address || "Not given"}</Detail>
             <Detail label="Blood group">{member.blood_group || "Not given"}</Detail>
             <Detail label="Emergency contact number">
@@ -81,6 +81,11 @@ export function MembershipStatus({ userId, email }: { userId: string; email: str
             <Detail label="Relation with contact">
               {member.emergency_contact_relation || "Not given"}
             </Detail>
+            {hometownRows(hometownOf(member), member.native_place).map(([label, value]) => (
+              <Detail key={label} label={label}>
+                {value || "Not given"}
+              </Detail>
+            ))}
             <Detail label="Membership">
               <StatusBadge status={member.status} />
             </Detail>

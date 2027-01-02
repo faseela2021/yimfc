@@ -46,6 +46,8 @@ export function ClubAction({
   description,
   saveLabel = "Save changes",
   savedMessage = "Saved.",
+  onOpen,
+  validate,
   onSave,
   variant = "default",
   size = "default",
@@ -57,6 +59,9 @@ export function ClubAction({
   description?: string | undefined;
   saveLabel?: string;
   savedMessage?: string;
+  onOpen?: () => void;
+  /** Resolves to false when the form's own fields show what is wrong, so nothing is saved. */
+  validate?: () => Promise<boolean>;
   onSave: SaveForm;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
@@ -80,6 +85,7 @@ export function ClubAction({
       <Button
         onClick={() => {
           clearError();
+          onOpen?.();
           setOpen(true);
         }}
         variant={variant}
@@ -106,6 +112,7 @@ export function ClubAction({
               event.preventDefault();
               if (sample || saving) return;
               const form = new FormData(event.currentTarget);
+              if (validate && !(await validate())) return;
               if (await save(() => onSave(form))) {
                 toast.success(savedMessage);
                 setOpen(false);

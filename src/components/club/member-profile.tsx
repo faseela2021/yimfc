@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
 import { Activity, CalendarCheck, Package, Wallet } from "lucide-react";
 import { DataTable, PanelHeader } from "./fields";
-import {
-  EditMember,
-  EditMyEmergencyDetails,
-  EditNotes,
-  MemberReviewActions,
-} from "./member-actions";
+import { EditMember, EditMyDetails, EditNotes, MemberReviewActions } from "./member-actions";
 import { MemberAvatar } from "./member-avatar";
 import { MemberPhotoActions } from "./member-photo";
 import { ChargeMonthlyFee, RecordPayment } from "./payment-form";
@@ -24,6 +19,7 @@ import {
   shortDate,
   type ClubMember,
 } from "@/lib/club-data";
+import { hometownRows } from "@/lib/hometown";
 import { monthlyCarryover, sar, timeLabel } from "@/lib/club-rules";
 
 /**
@@ -92,20 +88,18 @@ export function MemberProfile({
       <div className="panel">
         <PanelHeader
           title="Personal details"
-          action={
-            isAdmin ? <EditMember member={member} /> : <EditMyEmergencyDetails member={member} />
-          }
+          action={isAdmin ? <EditMember member={member} /> : <EditMyDetails member={member} />}
         />
         <dl className="grid gap-5 p-5 text-xs sm:grid-cols-2 xl:grid-cols-4">
           {[
             ["Phone", member.phone],
             ["Date of birth", member.dateOfBirth && shortDate(member.dateOfBirth)],
             ["Profession", member.profession],
-            ["Native place", member.nativePlace],
             ["Local address", member.localAddress],
             ["Blood group", member.bloodGroup],
             ["Emergency contact number", member.emergencyPhone],
             ["Relation with contact", member.emergencyRelation],
+            ...hometownRows(member.hometown, member.nativePlace),
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-[11px] text-muted-foreground">{label}</dt>

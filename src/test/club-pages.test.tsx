@@ -4,7 +4,7 @@ import { fireEvent, render as renderPlain, screen } from "@testing-library/react
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AdminForm, MemberDetailsFields } from "@/components/club/member-actions";
+import { AdminForm, EditMyDetails } from "@/components/club/member-actions";
 import { FixtureForm, SquadForm } from "@/components/club/match-forms";
 import { MarkPaid, PaymentForm } from "@/components/club/payment-form";
 import { ContributeThulli, ThulliForm, ThulliPanel } from "@/components/club/thulli";
@@ -68,19 +68,24 @@ describe("Club forms", () => {
     expect(screen.getByRole("button", { name: "Mark paid" })).toBeDisabled();
   });
 
-  it("asks for the member details the club stores, without a position", () => {
-    render(<MemberDetailsFields />);
-    for (const label of [
-      "Full name",
-      "Phone",
-      "Date of birth",
-      "Profession",
-      "Native place",
-      "Local address",
-      "Blood group",
-      "Emergency contact number",
-      "Relation with contact",
+  it("opens a member's details with the choices they made, without a position", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <EditMyDetails member={previewMembers.find((member) => member.id === "arjun")!} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Edit my details" }));
+    expect(screen.getByLabelText("Full name")).toHaveValue("Arjun Nair");
+    expect(screen.getByLabelText("Profession")).toHaveValue("Other");
+    expect(screen.getByLabelText("Type the profession")).toHaveValue("Software engineer");
+    for (const name of [
+      "Hometown district: Ernakulam",
+      "Taluk: Kochi",
+      "Panchayat or municipality: Kochi Corporation",
+      "Post office and PIN code: Kochi, 682001",
     ])
+      expect(screen.getByRole("combobox", { name })).toBeInTheDocument();
+    for (const label of [/^Blood group/, /^Emergency contact/, /^Hometown emergency contact/])
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     expect(screen.queryByLabelText(/position/i)).toBeNull();
   });

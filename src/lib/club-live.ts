@@ -10,7 +10,8 @@ import {
   type ClubSession,
   type ThulliContribution,
 } from "./club-data";
-import { supabase as db } from "@/integrations/supabase/client";
+import { db } from "./club-db";
+import { hometownOf } from "./hometown";
 
 type Page<T> = { data: T[] | null; error: Error | null; count: number | null };
 
@@ -54,7 +55,7 @@ export async function loadClub(userId: string): Promise<ClubData> {
       db
         .from("members")
         .select(
-          "id,user_id,full_name,phone,date_of_birth,profession,native_place,local_address,blood_group,emergency_contact_phone,emergency_contact_relation,status,joined_at",
+          "id,user_id,full_name,phone,date_of_birth,profession,native_place,local_address,blood_group,emergency_contact_phone,emergency_contact_relation,hometown_district,hometown_taluk,hometown_local_body,hometown_post_office,hometown_pincode,hometown_contact_phone,hometown_contact_relation,status,joined_at",
           counted,
         )
         .order("full_name")
@@ -196,6 +197,7 @@ export async function loadClub(userId: string): Promise<ClubData> {
       dateOfBirth: row.date_of_birth,
       profession: row.profession,
       nativePlace: row.native_place,
+      hometown: hometownOf(row),
       localAddress: row.local_address,
       bloodGroup: row.blood_group,
       emergencyPhone: row.emergency_contact_phone,
