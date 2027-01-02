@@ -47,7 +47,7 @@ export type Payment = {
 };
 export type ChargeBalance = Charge & { outstanding: number; status: PaymentStatus };
 
-function roundMoney(amount: number) {
+export function roundMoney(amount: number) {
   return Math.round(amount * 100) / 100;
 }
 
