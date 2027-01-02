@@ -7,6 +7,7 @@
   --font-display: 'Manrope', sans-serif;
   --font-malayalam: 'Noto Sans Malayalam', sans-serif;
   --font-malayalam-serif: 'Noto Serif Malayalam', serif;
+  --font-latin-serif: 'Noto Serif', serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
