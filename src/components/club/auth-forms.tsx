@@ -1,25 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  useForm,
-  type Control,
-  type DefaultValues,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { useForm, type Control, type DefaultValues, type FieldValues } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Form } from "@/components/ui/form";
 import { supabase } from "@/integrations/supabase/client";
-import { BLOOD_GROUP_OPTIONS } from "@/lib/emergency-details";
+import { FormTextField } from "./form-fields";
+import { MemberDetailsFields } from "./member-details-fields";
+import { memberDetailsRecord, memberDetailsValues } from "@/lib/member-details";
 import {
   authErrorMessage,
   forgotSchema,
@@ -80,36 +68,6 @@ function AuthForm<T extends FieldValues>({
   );
 }
 
-function TextField<T extends FieldValues>({
-  control,
-  name,
-  label,
-  type = "text",
-  autoComplete,
-}: {
-  control: Control<T>;
-  name: FieldPath<T>;
-  label: string;
-  type?: "text" | "tel" | "date" | "email" | "password";
-  autoComplete: string;
-}) {
-  return (
-    <FormField
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{label}</FormLabel>
-          <FormControl>
-            <Input type={type} autoComplete={autoComplete} className="h-11 bg-card" {...field} />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
 export function SignInForm() {
   return (
     <AuthForm<SignInValues>
@@ -120,14 +78,14 @@ export function SignInForm() {
     >
       {(control) => (
         <>
-          <TextField
+          <FormTextField
             control={control}
             name="email"
             label="Email"
             type="email"
             autoComplete="email"
           />
-          <TextField
+          <FormTextField
             control={control}
             name="password"
             label="Password"
@@ -144,27 +102,18 @@ export function RegisterForm({ onEmailSent }: { onEmailSent: (email: string) => 
   return (
     <AuthForm<RegisterValues>
       schema={registerSchema}
-      defaultValues={{
-        full_name: "",
-        phone: "",
-        date_of_birth: "",
-        profession: "",
-        native_place: "",
-        local_address: "",
-        blood_group: "",
-        emergency_contact_phone: "",
-        emergency_contact_relation: "",
-        email: "",
-        password: "",
-      }}
+      defaultValues={{ ...memberDetailsValues(), email: "", password: "" }}
       submitLabel="Create my account"
-      onSubmit={async ({ email, password, ...profile }) => {
+      onSubmit={async ({ email, password, ...details }) => {
         // The database copies these details into a pending member record. It never reads a
         // status or role from here, because anyone can send whatever they like.
         const result = await supabase.auth.signUp({
           email,
           password,
-          options: { data: profile, emailRedirectTo: `${window.location.origin}/auth` },
+          options: {
+            data: memberDetailsRecord(details),
+            emailRedirectTo: `${window.location.origin}/auth`,
+          },
         });
         if (!result.error && !result.data.session) onEmailSent(email);
         return result;
@@ -172,79 +121,18 @@ export function RegisterForm({ onEmailSent }: { onEmailSent: (email: string) => 
     >
       {(control) => (
         <>
-          <TextField control={control} name="full_name" label="Full name" autoComplete="name" />
-          <TextField control={control} name="phone" label="Phone" type="tel" autoComplete="tel" />
-          <TextField
-            control={control}
-            name="date_of_birth"
-            label="Date of birth"
-            type="date"
-            autoComplete="bday"
-          />
-          <TextField
-            control={control}
-            name="profession"
-            label="Profession"
-            autoComplete="organization-title"
-          />
-          <TextField
-            control={control}
-            name="native_place"
-            label="Native place (hometown)"
-            autoComplete="off"
-          />
-          <TextField
-            control={control}
-            name="local_address"
-            label="Local address (where you live now)"
-            autoComplete="street-address"
-          />
-          <FormField
-            control={control}
-            name="blood_group"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Blood group (optional)</FormLabel>
-                <FormControl>
-                  <select
-                    className="h-11 w-full rounded-md border border-input bg-card px-2.5 text-base shadow-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
-                    {...field}
-                  >
-                    {BLOOD_GROUP_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <TextField
-            control={control}
-            name="emergency_contact_phone"
-            label="Emergency contact number (optional)"
-            type="tel"
-            autoComplete="off"
-          />
-          <TextField
-            control={control}
-            name="emergency_contact_relation"
-            label="Relation with contact (for example, wife or brother)"
-            autoComplete="off"
-          />
+          <MemberDetailsFields />
           <p className="text-xs leading-5 text-muted-foreground">
             Only you and the club admins can see your details.
           </p>
-          <TextField
+          <FormTextField
             control={control}
             name="email"
             label="Email"
             type="email"
             autoComplete="email"
           />
-          <TextField
+          <FormTextField
             control={control}
             name="password"
             label="Password (8 or more characters)"
@@ -273,7 +161,13 @@ export function ForgotForm({ onEmailSent }: { onEmailSent: (email: string) => vo
       }}
     >
       {(control) => (
-        <TextField control={control} name="email" label="Email" type="email" autoComplete="email" />
+        <FormTextField
+          control={control}
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+        />
       )}
     </AuthForm>
   );
@@ -292,7 +186,7 @@ export function ResetForm({ onDone }: { onDone: () => void }) {
       }}
     >
       {(control) => (
-        <TextField
+        <FormTextField
           control={control}
           name="password"
           label="New password (8 or more characters)"

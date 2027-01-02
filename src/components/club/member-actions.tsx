@@ -1,7 +1,11 @@
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { ClubAction, FormOutcome } from "./club-action";
 import { CheckField, memberOptions, SelectField, TextField } from "./fields";
+import { MemberDetailsFields } from "./member-details-fields";
 import { MemberLink } from "./member-link";
+import { Form } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useClub } from "@/hooks/use-club";
@@ -10,16 +14,34 @@ import {
   editMember,
   linkAccount,
   saveAdmins,
-  saveMyEmergencyDetails,
+  saveMyDetails,
   saveNotes,
   setMemberStatus,
 } from "@/lib/club-actions";
 import type { ClubMember } from "@/lib/club-data";
 import { ADMIN_LIMIT, promotionError } from "@/lib/club-rules";
-import { BLOOD_GROUP_OPTIONS } from "@/lib/emergency-details";
+import { adminDetailsSchema, memberDetailsValues, myDetailsSchema } from "@/lib/member-details";
+
+/** The details form of one member, and what a ClubAction needs to check it before saving. */
+function useDetailsForm(schema: typeof myDetailsSchema, member?: ClubMember) {
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: memberDetailsValues(member),
+    reValidateMode: "onChange",
+    mode: "onTouched",
+  });
+  return {
+    form,
+    action: {
+      onOpen: () => form.reset(memberDetailsValues(member)),
+      validate: () => form.trigger(undefined, { shouldFocus: true }),
+    },
+  };
+}
 
 export function AddMember() {
   const { today } = useClub();
+  const { form, action } = useDetailsForm(adminDetailsSchema);
   return (
     <ClubAction
       label="Add member"
@@ -27,10 +49,13 @@ export function AddMember() {
       description="Only the name is required. You can fill in the rest later."
       saveLabel="Add member"
       savedMessage="Member added."
-      onSave={addMember}
+      {...action}
+      onSave={(data) => addMember(form.getValues(), data)}
     >
-      <div className="space-y-4">
-        <MemberDetailsFields />
+      <div className="space-y-5">
+        <Form {...form}>
+          <MemberDetailsFields />
+        </Form>
         <TextField label="Join date" name="joined_at" type="date" required defaultValue={today} />
         <CheckField
           label="Approve this member now"
@@ -42,122 +67,49 @@ export function AddMember() {
   );
 }
 
+/** For admins. They can leave out what they don't know. */
 export function EditMember({ member }: { member: ClubMember }) {
+  const { form, action } = useDetailsForm(adminDetailsSchema, member);
   return (
     <ClubAction
       label="Edit details"
       title={`Edit details for ${member.name}`}
       saveLabel="Save details"
       savedMessage="Details saved."
-      onSave={(form) => editMember(member.id, form)}
+      {...action}
+      onSave={() => editMember(member.id, form.getValues())}
       size="sm"
       variant="outline"
     >
-      <MemberDetailsFields member={member} />
+      <div className="space-y-5">
+        <Form {...form}>
+          <MemberDetailsFields />
+        </Form>
+      </div>
     </ClubAction>
   );
 }
 
-/** The personal details the club stores for each member. */
-export function MemberDetailsFields({ member }: { member?: ClubMember }) {
-  const { today } = useClub();
-  return (
-    <div className="space-y-4">
-      <TextField
-        label="Full name"
-        name="full_name"
-        required
-        maxLength={80}
-        autoComplete="off"
-        defaultValue={member?.name}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
-          label="Phone"
-          name="phone"
-          type="tel"
-          maxLength={20}
-          autoComplete="off"
-          defaultValue={member?.phone}
-        />
-        <TextField
-          label="Date of birth"
-          name="date_of_birth"
-          type="date"
-          min="1900-01-01"
-          max={today}
-          defaultValue={member?.dateOfBirth ?? ""}
-        />
-        <TextField
-          label="Profession"
-          name="profession"
-          maxLength={80}
-          autoComplete="off"
-          defaultValue={member?.profession}
-        />
-        <TextField
-          label="Native place"
-          name="native_place"
-          maxLength={80}
-          autoComplete="off"
-          defaultValue={member?.nativePlace}
-        />
-      </div>
-      <TextField
-        label="Local address"
-        name="local_address"
-        maxLength={200}
-        autoComplete="off"
-        defaultValue={member?.localAddress}
-      />
-      <EmergencyFields member={member} />
-    </div>
-  );
-}
-
-function EmergencyFields({ member }: { member?: ClubMember | undefined }) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <SelectField
-        label="Blood group"
-        name="blood_group"
-        options={BLOOD_GROUP_OPTIONS}
-        defaultValue={member?.bloodGroup ?? ""}
-      />
-      <TextField
-        label="Emergency contact number"
-        name="emergency_contact_phone"
-        type="tel"
-        maxLength={20}
-        autoComplete="off"
-        defaultValue={member?.emergencyPhone}
-      />
-      <TextField
-        label="Relation with contact"
-        name="emergency_contact_relation"
-        maxLength={40}
-        autoComplete="off"
-        placeholder="For example, wife or brother"
-        defaultValue={member?.emergencyRelation}
-      />
-    </div>
-  );
-}
-
-/** For members on their own profile. Admins change these in Edit details. */
-export function EditMyEmergencyDetails({ member }: { member: ClubMember }) {
+/** For members on their own profile. It asks for the same details as registration. */
+export function EditMyDetails({ member }: { member: ClubMember }) {
+  const { form, action } = useDetailsForm(myDetailsSchema, member);
   return (
     <ClubAction
-      label="Edit emergency details"
-      title="Your emergency details"
+      label="Edit my details"
+      title="Your details"
       description="Only you and the club admins can see these."
       saveLabel="Save details"
       savedMessage="Details saved."
-      onSave={saveMyEmergencyDetails}
+      {...action}
+      onSave={() => saveMyDetails(form.getValues())}
       size="sm"
       variant="outline"
     >
-      <EmergencyFields member={member} />
+      <div className="space-y-5">
+        <Form {...form}>
+          <MemberDetailsFields />
+        </Form>
+      </div>
     </ClubAction>
   );
 }

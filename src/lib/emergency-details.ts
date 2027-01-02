@@ -1,5 +1,5 @@
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
-export const PHONE_PATTERN = /^\+?[0-9][0-9 ()-]{6,19}$/;
+export const PHONE_PATTERN = /^\+?[0-9][0-9 ()-]{6,18}$/;
 
 /** Blood group choices for a form, starting with "not given" because it is optional. */
 export const BLOOD_GROUP_OPTIONS = [

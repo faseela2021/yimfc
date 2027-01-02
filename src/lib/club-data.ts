@@ -5,6 +5,7 @@ import {
   type MemberStatus,
   type Payment,
 } from "./club-rules";
+import type { Hometown } from "./hometown";
 
 export type ClubMember = {
   id: string;
@@ -14,7 +15,9 @@ export type ClubMember = {
   phone: string;
   dateOfBirth: string | null;
   profession: string;
+  /** The hometown in words: only for members outside Kerala, or who haven't chosen a district yet. */
   nativePlace: string;
+  hometown: Hometown;
   localAddress: string;
   /** Emergency details are empty when not given. */
   bloodGroup: string;

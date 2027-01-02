@@ -1,6 +1,6 @@
 import type { Database } from "@/integrations/supabase/types";
 import { confirmedPlayers, type ClubFixture, type ClubMember, type ClubSession } from "./club-data";
-import { supabase as db } from "@/integrations/supabase/client";
+import { db } from "./club-db";
 import {
   contributionError,
   fixtureCapError,
@@ -8,7 +8,12 @@ import {
   squadError,
   thulliError,
 } from "./club-rules";
-import { emergencyContactError } from "./emergency-details";
+import {
+  adminDetailsSchema,
+  memberDetailsRecord,
+  myDetailsSchema,
+  type MemberDetailsValues,
+} from "./member-details";
 
 type Enums = Database["public"]["Enums"];
 type Result = { data?: unknown; error: { message: string; code?: string } | null };
@@ -66,51 +71,31 @@ function ids(form: FormData, name: string) {
 
 // Members
 
-function emergencyDetails(form: FormData) {
-  const details = {
-    blood_group: text(form, "blood_group"),
-    emergency_contact_phone: text(form, "emergency_contact_phone"),
-    emergency_contact_relation: text(form, "emergency_contact_relation"),
-  };
-  refuse(
-    emergencyContactError(details.emergency_contact_phone, details.emergency_contact_relation)
-      ?.message ?? null,
-  );
-  return details;
+/** The form has already shown these problems, so this only guards the save. */
+function checkedDetails(schema: typeof myDetailsSchema, values: MemberDetailsValues) {
+  const result = schema.safeParse(values);
+  if (!result.success) throw new ClubError(result.error.issues[0]!.message);
+  return memberDetailsRecord(result.data);
 }
-function memberDetails(form: FormData) {
-  return {
-    full_name: required(form, "full_name", "the member’s name"),
-    phone: text(form, "phone"),
-    date_of_birth: text(form, "date_of_birth") || null,
-    profession: text(form, "profession"),
-    native_place: text(form, "native_place"),
-    local_address: text(form, "local_address"),
-    ...emergencyDetails(form),
-  };
+function adminDetails(values: MemberDetailsValues) {
+  const details = checkedDetails(adminDetailsSchema, values);
+  return { ...details, date_of_birth: details.date_of_birth || null };
 }
-export async function addMember(form: FormData) {
+export async function addMember(details: MemberDetailsValues, form: FormData) {
   await run(
     db.from("members").insert({
-      ...memberDetails(form),
+      ...adminDetails(details),
       joined_at: required(form, "joined_at", "a join date"),
       status: form.has("approved") ? "approved" : "pending",
     }),
   );
 }
-export async function editMember(memberId: string, form: FormData) {
-  await change(db.from("members").update(memberDetails(form)).eq("id", memberId).select("id"));
+export async function editMember(memberId: string, details: MemberDetailsValues) {
+  await change(db.from("members").update(adminDetails(details)).eq("id", memberId).select("id"));
 }
-/** Members can change only these details of their own record. */
-export async function saveMyEmergencyDetails(form: FormData) {
-  const details = emergencyDetails(form);
-  await run(
-    db.rpc("save_my_emergency_details", {
-      _blood_group: details.blood_group,
-      _contact_phone: details.emergency_contact_phone,
-      _contact_relation: details.emergency_contact_relation,
-    }),
-  );
+/** Members save their own details through the database, which ignores everything else. */
+export async function saveMyDetails(details: MemberDetailsValues) {
+  await run(db.rpc("save_my_details", { _details: checkedDetails(myDetailsSchema, details) }));
 }
 export async function setMemberStatus(memberId: string, status: Enums["member_status"]) {
   await change(db.from("members").update({ status }).eq("id", memberId).select("id"));
