@@ -9,7 +9,8 @@ import { MembershipStatus } from "@/components/club/membership-status";
 import { useSession } from "@/hooks/use-account";
 import { meta } from "@/lib/club-rules";
 import { clubSettingsQuery } from "@/lib/club-settings.functions";
-import { parseAuthMode, type AuthMode } from "@/lib/member-registration";
+import { supabase } from "@/integrations/supabase/client";
+import { parseAuthMode, type AuthMode, type SignInValues } from "@/lib/member-registration";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/auth")({
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 const COPY: Record<AuthMode, { title: string; text: string }> = {
-  "sign-in": { title: "Welcome back.", text: "Sign in to see your membership." },
+  "sign-in": { title: "Welcome back.", text: "Sign in to open your club." },
   register: {
     title: "Join the squad.",
     text: "Create your account. A club admin then approves you before you play.",
@@ -59,13 +60,33 @@ function AccessPanel() {
   const { mode = "sign-in" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const session = useSession();
+  const [signingIn, setSigningIn] = useState(false);
   const [sent, setSent] = useState<{ mode: AuthMode; email: string }>();
+
+  const signIn = async (values: SignInValues) => {
+    setSigningIn(true);
+    try {
+      const result = await supabase.auth.signInWithPassword(values);
+      if (!result.error) await navigate({ to: "/dashboard", replace: true });
+      return result;
+    } finally {
+      setSigningIn(false);
+    }
+  };
 
   // The server always renders this branch, so no form can be submitted before it is interactive.
   if (session === undefined) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
         Checking your account…
+      </p>
+    );
+  }
+  // The session arrives just before the dashboard opens, so the membership page would flash by.
+  if (session && signingIn) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Opening the club…
       </p>
     );
   }
@@ -125,7 +146,7 @@ function AccessPanel() {
         </nav>
       )}
       <div className="mt-7">
-        {mode === "sign-in" && <SignInForm />}
+        {mode === "sign-in" && <SignInForm signIn={signIn} />}
         {mode === "register" && <RegisterForm onEmailSent={onEmailSent} />}
         {mode === "forgot" && <ForgotForm onEmailSent={onEmailSent} />}
         {mode === "reset" && (

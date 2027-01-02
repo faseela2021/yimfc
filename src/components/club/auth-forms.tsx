@@ -68,13 +68,13 @@ function AuthForm<T extends FieldValues>({
   );
 }
 
-export function SignInForm() {
+export function SignInForm({ signIn }: { signIn: (values: SignInValues) => Promise<AuthResult> }) {
   return (
     <AuthForm<SignInValues>
       schema={signInSchema}
       defaultValues={{ email: "", password: "" }}
       submitLabel="Sign in"
-      onSubmit={(values) => supabase.auth.signInWithPassword(values)}
+      onSubmit={signIn}
     >
       {(control) => (
         <>
