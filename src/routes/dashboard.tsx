@@ -86,7 +86,7 @@ function Dashboard() {
               View calendar
             </Link>
           </div>
-          <div className="grid gap-5 p-6 sm:grid-cols-2">
+          <div className="p-6">
             <div className="flex flex-col rounded-xl border bg-club-light p-5">
               <div className="flex items-center justify-between text-primary">
                 <Sun className="h-5 w-5" />
@@ -118,42 +118,6 @@ function Dashboard() {
                 </Button>
               </div>
             </div>
-            <div className="flex flex-col rounded-xl bg-club-dark p-5 text-primary-foreground">
-              <div className="flex items-center justify-between text-club-rose">
-                <Trophy className="h-5 w-5" />
-                <span className="label-kicker">MATCHDAY</span>
-              </div>
-              <h3 className="mt-6 text-lg font-bold">
-                {nextMatch ? matchName(nextMatch) : "No match yet"}
-              </h3>
-              {nextMatch ? (
-                <>
-                  <p className="mt-2 text-xs text-primary-foreground/60">
-                    {dayName(nextMatch.date)}, {shortDate(nextMatch.date)}
-                  </p>
-                  <Detail icon={<Clock3 />} dark>
-                    {timeLabel(nextMatch.time)} kickoff
-                  </Detail>
-                  <Detail icon={<MapPin />} dark>
-                    {nextMatch.ground}
-                  </Detail>
-                </>
-              ) : (
-                <p className="mt-2 text-xs leading-5 text-primary-foreground/60">
-                  Upcoming fixtures appear here once they are posted.
-                </p>
-              )}
-              <div className="mt-auto pt-6">
-                <Button
-                  asChild
-                  className="w-full rounded-lg bg-club-red text-xs text-primary-foreground hover:bg-club-red/90"
-                >
-                  <Link to="/matches">
-                    {isAdmin ? "Manage squad" : "See matches"} <ArrowRight />
-                  </Link>
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
         {isAdmin && <Approvals />}
@@ -172,22 +136,9 @@ function matchName(fixture: ClubFixture) {
   return fixture.kind === "friday" ? `vs ${fixture.opponent}` : fixture.opponent;
 }
 
-function Detail({
-  icon,
-  dark = false,
-  children,
-}: {
-  icon: ReactNode;
-  dark?: boolean;
-  children: ReactNode;
-}) {
+function Detail({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <p
-      className={cn(
-        "mt-2 flex gap-2 text-[11px] first-of-type:mt-5 [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:shrink-0",
-        dark ? "[&_svg]:text-club-rose" : "[&_svg]:text-primary",
-      )}
-    >
+    <p className="mt-2 flex gap-2 text-[11px] first-of-type:mt-5 [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:shrink-0 [&_svg]:text-primary">
       {icon}
       {children}
     </p>
