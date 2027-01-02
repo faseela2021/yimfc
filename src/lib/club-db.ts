@@ -2,8 +2,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 
-// Stands in for the generated types until the hometown details migration is applied. Delete this
-// file then, and use the supabase client directly.
+// Adds the hometown details to the generated types, which don't have them yet: their SQL may be run
+// in Lovable's SQL editor, which doesn't regenerate the types or add a migration file. Delete this
+// file once the generated types have hometown_district, and use the supabase client directly.
+// Until then, any new version of handle_new_user or link_member_account has to start from the
+// functions in the database, not from the last migration file, or it drops the hometown details.
 type Public = Database["public"];
 type Members = Public["Tables"]["members"];
 type HometownColumns = {
