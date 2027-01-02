@@ -25,7 +25,7 @@ function Home() {
   return <><PublicHeader name={settings.club_name} /><main>
     <section className="page-width grid items-center gap-14 py-12 lg:grid-cols-[1.03fr_1fr] lg:gap-12 lg:py-[76px]">
       <div><div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-secondary/60 px-3 py-1.5 text-[11px] font-semibold text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" /> EST. {settings.club_name}</div>
-      <h1 className="text-[48px] font-extrabold leading-[1.13] tracking-[-.045em] sm:text-[62px] lg:text-[66px]">One club.<br />One passion.<br /><span className="text-club-red">Every morning.</span></h1>
+      <h1 lang="ml" className="font-malayalam text-[7.2vw] font-bold leading-[1.45] sm:text-[46px] lg:text-[38px] xl:text-[46px]">ആരോഗ്യമുള്ള ശരീരം,<br /><span className="text-club-red">നന്മയുള്ള മനസ്സ്</span></h1>
       <p className="mt-6 max-w-[420px] text-[15px] leading-[1.85] text-muted-foreground">The game brings us together. The community keeps us coming back. Join our daily morning sessions and Friday matches in Malaz, Riyadh.</p>
       <div className="mt-8 flex flex-wrap gap-3"><Button asChild className="h-12 rounded-lg px-6"><Link to="/auth">Sign in / Register <ArrowUpRight className="ml-3" /></Link></Button><Button variant="outline" className="h-12 rounded-lg px-6 shadow-none" onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How it works <ChevronRight className="ml-2" /></Button></div>
       <div className="mt-8 flex items-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="h-4 w-4 text-primary" /><span>One community. Fair fees. More time for football.</span></div></div>
