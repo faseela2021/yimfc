@@ -35,7 +35,7 @@
   --color-club-light: var(--club-light);
   --color-club-red: var(--club-red);
   --color-club-rose: var(--club-rose);
-  --color-club-green: var(--club-green);
+  --color-club-gold: var(--club-gold);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger-soft: var(--danger-soft);
@@ -62,7 +62,7 @@
   --club-light: oklch(.982 .008 267);
   --club-red: oklch(.57 .228 28);
   --club-rose: oklch(.8 .11 21);
-  --club-green: #0f7a4a;
+  --club-gold: #a16207;
   --warning: oklch(.51 .11 64);
   --warning-soft: oklch(.967 .039 86);
   --danger-soft: oklch(.967 .016 25);

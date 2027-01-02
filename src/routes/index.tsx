@@ -25,8 +25,8 @@ function Home() {
   return <><PublicHeader name={settings.club_name} /><main>
     <section className="page-width grid items-center gap-14 py-12 lg:grid-cols-[1.03fr_1fr] lg:gap-12 lg:py-[76px]">
       <div><div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-secondary/60 px-3 py-1.5 text-[11px] font-semibold text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" /> EST. {settings.club_name}</div>
-      <div className="border-l-[5px] border-club-red pl-3.5 sm:border-l-[7px] sm:pl-5"><h1 lang="ml" className="font-malayalam-serif text-[6.6vw] font-black leading-[1.45] text-primary sm:text-[44px] lg:text-[36px] xl:text-[44px]">ആരോഗ്യമുള്ള ശരീരം,<br /><span className="inline-block text-club-red">നന്മയുള്ള മനസ്സ്<span aria-hidden="true" className="mt-1.5 block h-[5px] rounded-full bg-linear-to-r from-primary to-club-red sm:h-[7px]" /></span></h1>
-      <p className="mt-4 font-latin-serif text-[5.6vw] font-extrabold leading-tight text-club-green sm:text-[34px] lg:text-[28px] xl:text-[34px]">Never Miss Fajr</p></div>
+      <div className="border-l-[5px] border-club-red pl-3.5 sm:border-l-[7px] sm:pl-5"><h1 lang="ml" className="font-malayalam-serif text-[6.6vw] font-black leading-[1.45] text-primary sm:text-[44px] lg:text-[36px] xl:text-[44px]">ആരോഗ്യമുള്ള ശരീരം,<br /><span className="inline-block text-club-red">നന്മയുള്ള മനസ്സ്<WavyStripe /></span></h1>
+      <p className="mt-4 font-latin-serif text-[5.6vw] font-extrabold leading-tight text-club-gold sm:text-[34px] lg:text-[28px] xl:text-[34px]">Never Miss Fajr</p></div>
       <p className="mt-6 max-w-[420px] text-[15px] leading-[1.85] text-muted-foreground">The game brings us together. The community keeps us coming back. Join our daily morning sessions and Friday matches in Malaz, Riyadh.</p>
       <div className="mt-8 flex flex-wrap gap-3"><Button asChild className="h-12 rounded-lg px-6"><Link to="/auth">Sign in / Register <ArrowUpRight className="ml-3" /></Link></Button><Button variant="outline" className="h-12 rounded-lg px-6 shadow-none" onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>How it works <ChevronRight className="ml-2" /></Button></div>
       <div className="mt-8 flex items-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="h-4 w-4 text-primary" /><span>One community. Fair fees. More time for football.</span></div></div>
@@ -42,4 +42,28 @@ function Home() {
 }
 function QuickFact({ icon: Icon, title, text }: { icon: typeof Sun; title: string; text: string }) {
   return <div className="flex flex-col items-start gap-2 sm:items-center sm:text-center"><Icon className="mb-1 h-5 w-5 text-primary" strokeWidth={1.7} /><h3 className="text-xs font-bold">{title}</h3><p className="text-[10px] leading-5 text-muted-foreground">{text}</p></div>;
+}
+/** A wavy line fading from club blue to club red, as wide as the text above it. */
+function WavyStripe() {
+  return (
+    <svg
+      viewBox="0 0 240 14"
+      fill="none"
+      aria-hidden="true"
+      className="mt-1 block h-auto w-0 min-w-full"
+    >
+      <defs>
+        <linearGradient id="wavy-stripe">
+          <stop stopColor="var(--primary)" />
+          <stop offset="1" stopColor="var(--club-red)" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M3 7q9.75-9 19.5 0t19.5 0t19.5 0t19.5 0t19.5 0t19.5 0t19.5 0t19.5 0t19.5 0t19.5 0t19.5 0t19.5 0"
+        stroke="url(#wavy-stripe)"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
